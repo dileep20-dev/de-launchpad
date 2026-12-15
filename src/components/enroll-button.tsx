@@ -64,7 +64,8 @@ export function EnrollButton({ className = "" }: { className?: string }) {
       }
 
       const response = await fetch("/api/checkout/create-order", { method: "POST" });
-      const result = (await response.json()) as {
+      const text = await response.text();
+      const data = (text ? JSON.parse(text) : {}) as {
         error?: string;
         keyId?: string;
         orderId?: string;
@@ -79,21 +80,21 @@ export function EnrollButton({ className = "" }: { className?: string }) {
         setNotice("Sign in or create an account before enrolling.");
         return;
       }
-      if (!response.ok || !result.keyId || !result.orderId || !result.amount || !result.currency) {
-        throw new Error(result.error ?? "We couldn't start checkout. Please try again.");
+      if (!response.ok || !data.keyId || !data.orderId || !data.amount || !data.currency) {
+        throw new Error(data.error ?? "We couldn't start checkout. Please try again.");
       }
 
       const Razorpay = window.Razorpay;
       if (!Razorpay) throw new Error("Razorpay Checkout could not be loaded. Please try again.");
 
       const checkout = new Razorpay({
-        key: result.keyId,
-        amount: result.amount,
-        currency: result.currency,
-        name: result.name ?? "DE Launchpad",
+        key: data.keyId,
+        amount: data.amount,
+        currency: data.currency,
+        name: data.name ?? "DE Launchpad",
         description: "DE Launchpad enrollment",
-        order_id: result.orderId,
-        prefill: { email: result.email },
+        order_id: data.orderId,
+        prefill: { email: data.email },
         theme: { color: "#a3e635" },
         modal: { ondismiss: () => setCheckoutOpen(false) },
         handler: () => {
@@ -102,9 +103,9 @@ export function EnrollButton({ className = "" }: { className?: string }) {
         },
       });
       trackEvent("checkout_started", {
-        order_id: result.orderId,
-        amount_paise: result.amount,
-        currency: result.currency,
+        order_id: data.orderId,
+        amount_paise: data.amount,
+        currency: data.currency,
       });
       checkout.open();
       setCheckoutOpen(true);
