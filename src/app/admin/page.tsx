@@ -83,7 +83,7 @@ function ResourceForm({
   tracks: { id: string; title: string }[];
   action: (formData: FormData) => Promise<void>;
   submitLabel: string;
-  resource?: { id: string; track_id: string; title: string; resource_type: string; content_markdown: string | null; external_url: string | null; sort_order: number };
+  resource?: { id: string; track_id: string; title: string; resource_type: string; content_markdown: string | null; external_url: string | null; sort_order: number; trackTitle: string };
 }) {
   return (
     <form action={action} className="mt-5 grid gap-4 md:grid-cols-2">
