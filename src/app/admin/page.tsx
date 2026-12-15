@@ -38,7 +38,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
       <header className="border-b border-white/[.08] px-5 py-5 sm:px-8 lg:px-12">
         <div className="mx-auto flex max-w-7xl items-center justify-between">
           <Link href="/" className="flex items-center gap-3 text-sm font-bold tracking-[.13em]"><span className="grid size-9 place-items-center rounded-xl bg-lime-300 text-slate-950">DE</span> LAUNCHPAD <span className="text-[10px] tracking-[.16em] text-lime-300">ADMIN</span></Link>
-          <div className="flex items-center gap-5"><Link href="/dashboard" className="text-sm text-slate-300 hover:text-white">Student dashboard</Link><form action={signOut}><button className="text-sm text-slate-300 hover:text-white">Sign out ↗</button></form></div>
+          <div className="flex items-center gap-5"><Link href="/admin/analytics" className="text-sm text-lime-200 hover:text-white">Analytics</Link><Link href="/dashboard" className="text-sm text-slate-300 hover:text-white">Student dashboard</Link><form action={signOut}><button className="text-sm text-slate-300 hover:text-white">Sign out ↗</button></form></div>
         </div>
       </header>
       <section className="mx-auto max-w-5xl px-5 py-10 sm:px-8 md:py-14">

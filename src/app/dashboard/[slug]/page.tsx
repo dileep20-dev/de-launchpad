@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePaidStudent } from "@/lib/portal";
 import { ResourceContent } from "@/components/resource-content";
+import { TrackOpenTracker } from "@/components/track-open-tracker";
 
 const trackArtwork: Record<string, string> = {
   "aws-cloud": "/images/de-launchpad-thumbnail.png",
@@ -35,6 +36,7 @@ export default async function TrackPage({ params }: { params: Promise<{ slug: st
 
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100">
+      <TrackOpenTracker slug={track.slug} />
       <header className="border-b border-white/[.08] px-5 py-5 sm:px-8 lg:px-12">
         <div className="mx-auto flex max-w-7xl items-center justify-between">
           <Link href="/" className="flex items-center gap-3 text-sm font-bold tracking-[.13em]"><span className="grid size-9 place-items-center rounded-xl bg-lime-300 text-slate-950">DE</span> LAUNCHPAD<span className="text-lime-300">.</span></Link>

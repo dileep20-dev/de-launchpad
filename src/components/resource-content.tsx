@@ -1,4 +1,5 @@
 import ReactMarkdown from "react-markdown";
+import { ResourceClickTracker } from "@/components/resource-click-tracker";
 
 type Resource = {
   id: string;
@@ -46,30 +47,30 @@ function ResourceCard({ resource }: { resource: Resource }) {
   if (resource.resource_type === "youtube") {
     const embedUrl = resource.external_url ? getYouTubeEmbedUrl(resource.external_url) : null;
     return (
-      <article className="overflow-hidden rounded-2xl border border-white/[.08] bg-slate-900">
+      <ResourceClickTracker resourceId={resource.id} title={resource.title} resourceType={resource.resource_type}><article className="overflow-hidden rounded-2xl border border-white/[.08] bg-slate-900">
         {embedUrl && <div className="aspect-video bg-black"><iframe className="size-full" src={embedUrl} title={resource.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div>}
         <div className="p-5"><p className="mb-2 text-[10px] font-semibold uppercase tracking-[.15em] text-lime-300">Video lesson</p><h3 className="font-semibold text-white">{resource.title}</h3>{resource.external_url && <a className="mt-3 inline-flex text-sm font-medium text-lime-200 underline underline-offset-4" href={resource.external_url} target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>}</div>
-      </article>
+      </article></ResourceClickTracker>
     );
   }
 
   if (resource.resource_type === "interview_qa") {
     const pairs = splitQuestionAnswers(resource.content_markdown ?? "");
     return (
-      <article className="rounded-2xl border border-white/[.08] bg-slate-900 p-5 sm:p-6">
+      <ResourceClickTracker resourceId={resource.id} title={resource.title} resourceType={resource.resource_type}><article className="rounded-2xl border border-white/[.08] bg-slate-900 p-5 sm:p-6">
         <p className="mb-4 text-[10px] font-semibold uppercase tracking-[.15em] text-lime-300">Interview prep</p>
         <h3 className="mb-4 text-lg font-semibold text-white">{resource.title}</h3>
         {pairs.length > 0 ? <div className="divide-y divide-white/[.07]">{pairs.map((pair, index) => <details key={`${pair.question}-${index}`} className="group py-4 first:pt-0 last:pb-0"><summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-sm font-medium text-slate-100 marker:hidden [&::-webkit-details-marker]:hidden">{pair.question}<span className="shrink-0 text-lime-300 transition group-open:rotate-45">＋</span></summary><div className="pt-3"><Markdown content={pair.answer} /></div></details>)}</div> : <Markdown content={resource.content_markdown ?? ""} />}
-      </article>
+      </article></ResourceClickTracker>
     );
   }
 
   return (
-    <article className="rounded-2xl border border-white/[.08] bg-slate-900 p-5 sm:p-7">
+    <ResourceClickTracker resourceId={resource.id} title={resource.title} resourceType={resource.resource_type}><article className="rounded-2xl border border-white/[.08] bg-slate-900 p-5 sm:p-7">
       <p className="mb-2 text-[10px] font-semibold uppercase tracking-[.15em] text-lime-300">Study notes</p>
       <h3 className="mb-4 text-lg font-semibold text-white">{resource.title}</h3>
       <Markdown content={resource.content_markdown ?? ""} />
-    </article>
+    </article></ResourceClickTracker>
   );
 }
 
