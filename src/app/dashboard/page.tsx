@@ -1,43 +1,49 @@
+import Image from "next/image";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { signOut } from "@/app/actions";
-import { createClient } from "@/lib/supabase/server";
+import { requirePaidStudent } from "@/lib/portal";
+
+const trackArtwork: Record<string, { image: string; tag: string }> = {
+  "aws-cloud": { image: "/images/de-launchpad-thumbnail.png", tag: "CLOUD PLATFORM" },
+  "azure-cosmos-db": { image: "/images/track-azure-cosmos-db.png", tag: "CLOUD DATA" },
+  "sql-scd": { image: "/images/track-data-pipelines.png", tag: "DATA MODELING" },
+  "python-pyspark": { image: "/images/track-python-pyspark.png", tag: "PROGRAMMING" },
+  "data-pipelines": { image: "/images/track-data-pipelines.png", tag: "CORE SKILL" },
+  "interview-prep": { image: "/images/track-interview-prep.png", tag: "CAREER READY" },
+};
 
 export default async function DashboardPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  const { supabase, profile } = await requirePaidStudent();
+  const { data: tracks, error } = await supabase
+    .from("tracks")
+    .select("id, slug, title, description, sort_order")
+    .order("sort_order", { ascending: true });
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name, has_paid")
-    .eq("id", user.id)
-    .maybeSingle();
-  const name = profile?.full_name ?? user.user_metadata?.full_name ?? "there";
+  if (error) throw new Error("Unable to load your curriculum right now.");
 
   return (
-    <main className="min-h-screen bg-[#f7f8f4]">
-      <header className="flex items-center justify-between border-b border-[#e2e7df] px-6 py-5 md:px-12">
-        <Link href="/" className="flex items-center gap-3 text-sm font-semibold tracking-wide"><span className="grid size-9 place-items-center rounded-full bg-[#d7f56b] text-[#17231e]">DE</span> LAUNCHPAD</Link>
-        <form action={signOut}><button className="text-sm text-[#66736a] transition hover:text-[#17231e]">Sign out ↗</button></form>
+    <main className="min-h-screen bg-slate-950 text-slate-100">
+      <header className="border-b border-white/[.08] px-5 py-5 sm:px-8 lg:px-12">
+        <div className="mx-auto flex max-w-7xl items-center justify-between">
+          <Link href="/" className="flex items-center gap-3 text-sm font-bold tracking-[.13em]"><span className="grid size-9 place-items-center rounded-xl bg-lime-300 text-slate-950">DE</span> LAUNCHPAD<span className="text-lime-300">.</span></Link>
+          <div className="flex items-center gap-5"><Link href="/dashboard" className="hidden text-sm text-slate-300 transition hover:text-lime-200 sm:block">My learning</Link><form action={signOut}><button className="text-sm text-slate-300 transition hover:text-white">Sign out ↗</button></form></div>
+        </div>
       </header>
-      <section className="mx-auto max-w-5xl px-6 py-14 md:py-20">
-        <p className="mb-4 text-[11px] font-semibold uppercase tracking-[.18em] text-[#64806a]">Your launchpad</p>
-        <h1 className="display-font text-5xl md:text-7xl">Good to have you,<br/><span className="italic text-[#67916e]">{name}.</span></h1>
-        <p className="mt-5 max-w-lg text-base leading-7 text-[#718078]">Your next step is waiting. Explore your learning tracks and keep the momentum going.</p>
-        {profile?.has_paid ? (
-          <div className="mt-10 rounded-3xl border border-[#dfe5dc] bg-white p-7 md:p-10">
-            <div className="mb-6 flex items-center gap-3"><span className="grid size-10 place-items-center rounded-full bg-[#edf5e8] text-[#42634a]">✓</span><div><h2 className="font-semibold">You’re all set</h2><p className="text-sm text-[#718078]">Your learning resources are unlocked.</p></div></div>
-            <p className="text-sm leading-6 text-[#718078]">Your available tracks and resources will appear here as they’re added.</p>
-          </div>
-        ) : (
-          <div className="mt-10 rounded-3xl border border-[#e2e7df] bg-white p-7 md:p-10">
-            <span className="mb-5 inline-flex rounded-full bg-[#f1f3eb] px-3 py-1 text-[10px] font-semibold tracking-[.12em] text-[#617363]">MEMBER ACCESS</span>
-            <h2 className="display-font text-3xl md:text-4xl">Your learning path starts here.</h2>
-            <p className="mt-3 max-w-lg text-sm leading-6 text-[#718078]">Browse the tracks and get ready to build practical data engineering skills. Members-only resources will be available once your access is active.</p>
-            <Link href="/#tracks" className="mt-7 inline-flex items-center gap-3 rounded-full bg-[#1d3328] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#2f704e]">Explore learning tracks <span>↗</span></Link>
-          </div>
-        )}
+      <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 md:py-16 lg:px-12">
+        <p className="mb-4 text-[10px] font-semibold uppercase tracking-[.2em] text-lime-300">Your student dashboard</p>
+        <h1 className="text-4xl font-semibold tracking-[-.05em] sm:text-6xl">Welcome back, <span className="text-lime-300">{profile.full_name || "learner"}.</span></h1>
+        <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-400 sm:text-base">Choose a track and keep building your data engineering skills. Your enrollment is active and all curriculum resources are unlocked.</p>
+        {tracks?.length ? <div className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {tracks.map((track) => {
+            const artwork = trackArtwork[track.slug] ?? { image: "/images/de-launchpad-thumbnail.png", tag: "LEARNING TRACK" };
+            return (
+              <Link key={track.id} href={`/dashboard/${track.slug}`} className="group overflow-hidden rounded-2xl border border-white/[.08] bg-slate-900 transition hover:-translate-y-1 hover:border-lime-300/30 hover:shadow-xl hover:shadow-black/20">
+                <div className="relative aspect-[1.8] overflow-hidden bg-slate-800"><Image src={artwork.image} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw" className="object-cover transition duration-500 group-hover:scale-105"/><span className="absolute left-4 top-4 rounded-full border border-white/15 bg-slate-950/75 px-3 py-1 text-[9px] font-semibold tracking-[.14em] text-lime-100 backdrop-blur">{artwork.tag}</span></div>
+                <div className="p-5"><div className="flex items-start justify-between gap-4"><div><h2 className="text-xl font-semibold tracking-tight text-white">{track.title}</h2><p className="mt-2 text-sm leading-5 text-slate-400">{track.description}</p></div><span className="grid size-9 shrink-0 place-items-center rounded-full border border-slate-700 text-sm text-lime-200 transition group-hover:border-lime-300/50">↗</span></div><p className="mt-5 text-xs font-medium text-slate-500">Open track <span className="text-lime-300">→</span></p></div>
+              </Link>
+            );
+          })}
+        </div> : <p className="mt-10 rounded-2xl border border-dashed border-slate-700 p-8 text-sm text-slate-400">Your curriculum is being prepared. Please check back soon.</p>}
       </section>
     </main>
   );
