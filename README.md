@@ -24,6 +24,12 @@ The enrollment button requires a signed-in user. `POST /api/checkout/create-orde
 
 The PWA manifest is served at `/manifest.webmanifest`. On iOS, students can use Safari’s **Add to Home Screen** action; Android installation is available through a compatible browser when served over HTTPS.
 
+## Student resources and admin
+
+Apply `supabase/seed.sql` after the initial schema migration to add the six curriculum tracks and sample notes, video search links, and interview questions. Paid users can browse them from `/dashboard`; unpaid users are sent back to the enrollment page. Resource content is rendered as Markdown without raw HTML and video URLs are limited to YouTube hosts.
+
+Set the server-only `ADMIN_EMAIL` to the exact email for the admin’s Supabase Auth account. That account can open `/admin` to create, edit, and delete notes, YouTube links, and Interview Prep Q&A. Admin server actions verify the signed-in user again and write with the server-only service role key; keep that key out of client code and public environment variables.
+
 ## Data access and payment security
 
 RLS is enabled on all application tables. Track metadata is readable without a paid account, but resource rows are selectable only by authenticated users whose profile has `has_paid = true`. Profile updates are column-limited so users cannot change `has_paid` or their email from the client. Payment records are read-only to their owner; payment creation, status changes, and granting paid access must happen on a trusted server after verifying the payment provider webhook/signature. Never expose the Supabase service-role key in browser code.
