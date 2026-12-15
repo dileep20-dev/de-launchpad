@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
       .maybeSingle();
 
     if (profileError) {
-      return NextResponse.json({ error: "Your profile is not ready for enrollment." }, { status: 409 });
+      return NextResponse.json({ error: profileError.message }, { status: 409 });
     }
 
     let profile = profileResult;
@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
       });
 
       if (upsertError) {
-        return NextResponse.json({ error: "We couldn't prepare your profile for enrollment." }, { status: 500 });
+        return NextResponse.json({ error: upsertError.message }, { status: 500 });
       }
 
       profile = { full_name: fullName, has_paid: false };
@@ -120,7 +120,12 @@ export async function POST(request: NextRequest) {
     }
 
     if (!orderResponse.ok) {
-      return NextResponse.json({ error: "Razorpay could not create an order. Please try again." }, { status: 502 });
+      const errorText = await orderResponse.text();
+      const errorData = errorText ? JSON.parse(errorText) as { error?: { description?: string; message?: string } } : {};
+      return NextResponse.json(
+        { error: errorData.error?.description ?? errorData.error?.message ?? errorText },
+        { status: 502 },
+      );
     }
 
     const order = (await orderResponse.json()) as {
