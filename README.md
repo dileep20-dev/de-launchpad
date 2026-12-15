@@ -11,12 +11,18 @@ A Next.js App Router starter for DE Launchpad, built with TypeScript, Tailwind C
 
 1. Install Node.js if it is not already available in your environment.
 2. Install project dependencies with `npm install`.
-3. Copy `.env.example` to `.env.local` and fill in the project URL and anon/publishable key from **Supabase → Project Settings → API**.
+3. Copy `.env.example` to `.env.local`. Set the Supabase project URL and anon/publishable key from **Supabase → Project Settings → API**, plus the service-role key, Razorpay key ID, key secret, and webhook secret. Keep all values without the `NEXT_PUBLIC_` prefix server-only.
 4. Apply `supabase/migrations/20261215000000_initial_schema.sql` in the Supabase SQL Editor (or with the Supabase CLI).
 5. In **Supabase → Authentication → URL Configuration**, set the site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback` to the redirect URL allow list.
 6. Start the development server with `npm run dev`, then open `http://localhost:3000`.
 
 The account form supports email/password sign-up and sign-in. New accounts receive a profile row through the database trigger; set up email confirmation in Supabase Auth as desired. A logged-in user can see their profile and access state at `/dashboard`.
+
+## Razorpay enrollment checkout
+
+The enrollment button requires a signed-in user. `POST /api/checkout/create-order` creates a Razorpay order for ₹5,000 (500,000 paise) and saves its user/order association before returning the order to Checkout. In the Razorpay dashboard, add `https://<your-domain>/api/webhooks/razorpay` as a webhook URL, subscribe to `payment.captured` (and optionally `order.paid`), and set the matching webhook secret in `RAZORPAY_WEBHOOK_SECRET`. The webhook verifies the raw-body HMAC signature and expected amount/currency before marking the payment captured and unlocking the associated profile. Use test-mode Razorpay credentials for local or staging tests. Do not grant access from the browser checkout callback; the signed webhook is authoritative.
+
+The PWA manifest is served at `/manifest.webmanifest`. On iOS, students can use Safari’s **Add to Home Screen** action; Android installation is available through a compatible browser when served over HTTPS.
 
 ## Data access and payment security
 
