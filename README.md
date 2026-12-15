@@ -37,3 +37,9 @@ RLS is enabled on all application tables. Track metadata is readable without a p
 ## Image assets
 
 Track and brand artwork is in `public/images/` and is served from `/images/`.
+
+## Analytics and daily rollups
+
+Apply `supabase/migrations/20261216000000_analytics_pipeline.sql` after the initial schema migration. Set `NEXT_PUBLIC_AMPLITUDE_API_KEY` to the Amplitude project key; client events are sent to Amplitude and persisted to Supabase through `POST /api/events`. Payment success is emitted server-side only after the Razorpay webhook verifies and records the captured payment.
+
+Set a long random `CRON_SECRET` in the server environment. `vercel.json` schedules a daily run at 00:05 UTC; Vercel sends the `Authorization: Bearer <CRON_SECRET>` header when that variable is configured. Other schedulers can call the endpoint with that header or `x-cron-secret: <CRON_SECRET>`. The workflow rolls up the previous UTC day by default; pass `?date=YYYY-MM-DD` to backfill a date. `/admin/analytics` is restricted to the signed-in `ADMIN_EMAIL` and shows all-time signup, paid conversion, and revenue KPIs, top track/resource engagement, daily rollups, and Amplitude setup status.

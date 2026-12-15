@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { trackEvent } from "@/lib/analytics";
 
 const CHECKOUT_SCRIPT = "https://checkout.razorpay.com/v1/checkout.js";
 
@@ -99,6 +100,11 @@ export function EnrollButton({ className = "" }: { className?: string }) {
           setCheckoutOpen(false);
           setNotice("Payment submitted. Your enrollment will unlock after Razorpay confirms it.");
         },
+      });
+      trackEvent("checkout_started", {
+        order_id: result.orderId,
+        amount_paise: result.amount,
+        currency: result.currency,
       });
       checkout.open();
       setCheckoutOpen(true);
