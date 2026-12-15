@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #17231e;
+  --muted: #718078;
+  --paper: #f7f8f4;
+  --green: #2f704e;
+  --lime: #d7f56b;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: Arial, Helvetica, sans-serif; }
+::selection { background: var(--lime); color: var(--ink); }
+
+.display-font { font-family: Georgia, "Times New Roman", serif; letter-spacing: -0.055em; }
+.grain { background-image: radial-gradient(rgba(23, 35, 30, .11) .6px, transparent .6px); background-size: 7px 7px; }
+.card-image { transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.track-card:hover .card-image { transform: scale(1.035); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
