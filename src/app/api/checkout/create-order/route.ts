@@ -35,25 +35,41 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Sign in to enroll." }, { status: 401 });
     }
 
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("full_name, has_paid")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    if (profileError || !profile) {
-      return NextResponse.json({ error: "Your profile is not ready for enrollment." }, { status: 409 });
-    }
-
-    if (profile?.has_paid) {
-      return NextResponse.json({ error: "This account is already enrolled." }, { status: 409 });
-    }
-
     let admin;
     try {
       admin = createAdminClient();
     } catch {
       return NextResponse.json({ error: "Checkout is not configured yet." }, { status: 503 });
+    }
+
+    const { data: profileResult, error: profileError } = await supabase
+      .from("profiles")
+      .select("full_name, has_paid")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (profileError) {
+      return NextResponse.json({ error: "Your profile is not ready for enrollment." }, { status: 409 });
+    }
+
+    let profile = profileResult;
+    if (!profile) {
+      const fullName = user.user_metadata?.full_name ?? "";
+      const { error: upsertError } = await admin.from("profiles").upsert({
+        id: user.id,
+        email: user.email ?? "",
+        full_name: fullName,
+      });
+
+      if (upsertError) {
+        return NextResponse.json({ error: "We couldn't prepare your profile for enrollment." }, { status: 500 });
+      }
+
+      profile = { full_name: fullName, has_paid: false };
+    }
+
+    if (profile?.has_paid) {
+      return NextResponse.json({ error: "This account is already enrolled." }, { status: 409 });
     }
 
     // Reuse a recent unpaid order so repeated taps do not create multiple live orders.
