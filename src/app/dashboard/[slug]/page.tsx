@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { requirePaidStudent } from "@/lib/portal";
 import { ResourceContent } from "@/components/resource-content";
 import { TrackOpenTracker } from "@/components/track-open-tracker";
+import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 
 const trackArtwork: Record<string, string> = {
   "aws-cloud": "/images/de-launchpad-thumbnail.png",
@@ -41,9 +42,10 @@ export default async function TrackPage({ params }: { params: Promise<{ slug: st
   if (completionError) throw new Error("Unable to load your resource progress right now.");
 
   const completedResourceIds = new Set((completions ?? []).map((completion) => completion.resource_id));
+  const isAdmin = Boolean(user.email && process.env.ADMIN_EMAIL?.trim().toLowerCase() === user.email.trim().toLowerCase());
 
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100">
+    <main className="min-h-screen bg-slate-950 pb-20 text-slate-100 sm:pb-0">
       <TrackOpenTracker slug={track.slug} />
       <header className="border-b border-white/[.08] px-5 py-5 sm:px-8 lg:px-12">
         <div className="mx-auto flex max-w-7xl items-center justify-between">
@@ -58,6 +60,7 @@ export default async function TrackPage({ params }: { params: Promise<{ slug: st
         </div>
         <div className="mx-auto mt-10 max-w-4xl"><div className="mb-5 flex items-center justify-between border-b border-white/[.08] pb-4"><h2 className="text-xl font-semibold tracking-tight">Your resources</h2><span className="text-xs text-slate-500">{resources?.length ?? 0} items</span></div><ResourceContent resources={resources ?? []} userId={user.id} completedResourceIds={completedResourceIds} /></div>
       </section>
+      <MobileBottomNav isAdmin={isAdmin} />
     </main>
   );
 }
