@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { ChatAssistant } from "@/components/chat-assistant";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -23,7 +24,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning>
+        {children}
+        <ChatAssistant />
+      </body>
     </html>
   );
 }
