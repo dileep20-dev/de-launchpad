@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { identifyUser, trackEvent } from "@/lib/analytics";
 
 type AuthMode = "login" | "signup";
 
@@ -25,8 +26,12 @@ export function AuthForm({ initialMode }: { initialMode: AuthMode }) {
       const password = String(formData.get("password") ?? "");
 
       if (mode === "login") {
-        const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error: authError } = await supabase.auth.signInWithPassword({ email, password });
         if (authError) throw authError;
+        const userEmail = data.user.email ?? email;
+        const fullName = typeof data.user.user_metadata.full_name === "string" ? data.user.user_metadata.full_name : "";
+        identifyUser(data.user.id, userEmail, { name: fullName });
+        trackEvent("login_completed", { method: "password" });
         router.push("/dashboard");
         router.refresh();
       } else {
@@ -42,6 +47,10 @@ export function AuthForm({ initialMode }: { initialMode: AuthMode }) {
           },
         });
         if (authError) throw authError;
+        if (data.user) {
+          identifyUser(data.user.id, data.user.email ?? email, { name: fullName });
+        }
+        trackEvent("signup_completed", { method: "password" });
         if (data.session) {
           router.push("/dashboard");
           router.refresh();
