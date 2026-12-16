@@ -5,6 +5,17 @@ import { createClient } from "@/lib/supabase/server";
 
 type TopTrack = { track_slug: string; title: string; views: number };
 type TopResource = { resource_id: string; title: string; views: number };
+type TopCompletedResource = { resource_id: string; title: string; completions: number };
+type ConversionFunnel = {
+  landing_viewed: number;
+  checkout_started: number;
+  payment_succeeded: number;
+  resource_completed: number;
+};
+type PipelineAnalytics = {
+  conversion_funnel: ConversionFunnel;
+  top_completed_resources: TopCompletedResource[];
+};
 type AnalyticsSummary = {
   total_signups: number;
   paid_conversions: number;
@@ -32,14 +43,20 @@ export default async function AdminAnalyticsPage() {
   }
 
   const admin = createAdminClient();
-  const [{ data: summaryData, error: summaryError }, { data: dailyData, error: dailyError }] = await Promise.all([
+  const [
+    { data: summaryData, error: summaryError },
+    { data: dailyData, error: dailyError },
+    { data: pipelineData, error: pipelineError },
+  ] = await Promise.all([
     admin.rpc("admin_analytics_summary"),
     admin.from("daily_metrics").select("daily_date, signups, paid_conversions, revenue_inr").order("daily_date", { ascending: false }).limit(14),
+    admin.rpc("admin_analytics_pipeline_v2"),
   ]);
 
-  if (summaryError || dailyError) throw new Error("Unable to load analytics. Apply the analytics migration and retry.");
+  if (summaryError || dailyError || pipelineError) throw new Error("Unable to load analytics. Apply the analytics migrations and retry.");
   const summary = summaryData as AnalyticsSummary;
   const dailyMetrics = (dailyData ?? []) as DailyMetric[];
+  const pipeline = pipelineData as PipelineAnalytics;
   const conversionRate = summary.total_signups > 0
     ? (summary.paid_conversions / summary.total_signups) * 100
     : 0;
@@ -65,10 +82,14 @@ export default async function AdminAnalyticsPage() {
           <Kpi label="Amplitude" value={amplitudeConfigured ? "Connected" : "Not configured"} helper={amplitudeConfigured ? "Browser and webhook events enabled" : "Set the public project API key"} accent={amplitudeConfigured}/>
         </div>
 
+        <ConversionFunnel data={pipeline.conversion_funnel} />
+
         <div className="mt-5 grid gap-5 lg:grid-cols-2">
           <RankingPanel<TopTrack> title="Top tracks" empty="No track views recorded yet." items={summary.top_tracks ?? []} renderTitle={(item) => item.title} renderMeta={(item) => `/dashboard/${item.track_slug}`} />
           <RankingPanel<TopResource> title="Top resources" empty="No resource clicks recorded yet." items={summary.top_resources ?? []} renderTitle={(item) => item.title} renderMeta={(item) => `${item.views.toLocaleString("en-IN")} views`} />
         </div>
+
+        <CompletionRankingPanel items={pipeline.top_completed_resources ?? []} />
 
         <section className={`${panel} mt-5`}>
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-lg font-semibold">Daily rollups</h2><p className="mt-1 text-xs text-slate-500">Latest available UTC dates · updated by the scheduled workflow</p></div><code className="rounded-lg bg-slate-950 px-3 py-2 text-[11px] text-lime-200">/api/workflows/daily-rollup</code></div>
@@ -77,13 +98,54 @@ export default async function AdminAnalyticsPage() {
 
         <section className={`${panel} mt-5`}>
           <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
-            <div><p className="mb-2 text-[10px] font-semibold uppercase tracking-[.16em] text-lime-300">Amplitude setup</p><h2 className="text-lg font-semibold">Product analytics events</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">Set NEXT_PUBLIC_AMPLITUDE_API_KEY to your Amplitude project key, redeploy, then verify landing_viewed, checkout_started, track_opened, resource_clicked, and payment_succeeded in Amplitude. Supabase also stores events for your own reporting.</p></div>
+            <div><p className="mb-2 text-[10px] font-semibold uppercase tracking-[.16em] text-lime-300">Amplitude setup</p><h2 className="text-lg font-semibold">Product analytics events</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">Set NEXT_PUBLIC_AMPLITUDE_API_KEY to your Amplitude project key, redeploy, then verify landing_viewed, checkout_started, track_opened, resource_clicked, resource_completed, and payment_succeeded in Amplitude. Supabase also stores events for your own reporting.</p></div>
             <a href="https://amplitude.com/docs/data/amplitude-data" target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-full border border-slate-700 px-4 py-2.5 text-xs font-medium text-slate-200 transition hover:border-lime-300/40 hover:text-lime-200">Amplitude docs ↗</a>
           </div>
           <p className="mt-5 border-t border-white/[.07] pt-4 text-xs leading-5 text-slate-500">The browser key is public by design. Configure CRON_SECRET server-side and schedule a daily GET or POST to the rollup endpoint with an Authorization: Bearer header. Never expose the Supabase service-role key or cron secret.</p>
         </section>
       </section>
     </main>
+  );
+}
+
+function ConversionFunnel({ data }: { data: ConversionFunnel }) {
+  const stages = [
+    { name: "Landing viewed", event: "landing_viewed", count: data.landing_viewed },
+    { name: "Checkout started", event: "checkout_started", count: data.checkout_started },
+    { name: "Payment succeeded", event: "payment_succeeded", count: data.payment_succeeded },
+    { name: "Resource completed", event: "resource_completed", count: data.resource_completed },
+  ];
+  const maximum = Math.max(...stages.map((stage) => stage.count), 0);
+
+  return (
+    <section className={`${panel} mt-5`}>
+      <div className="mb-5"><h2 className="text-lg font-semibold">Conversion funnel</h2><p className="mt-1 text-xs text-slate-500">Recorded event counts, from landing visit through first learning activity</p></div>
+      <ol className="space-y-4">
+        {stages.map((stage, index) => {
+          const previousCount = index === 0 ? stage.count : stages[index - 1].count;
+          const conversion = previousCount > 0 ? (stage.count / previousCount) * 100 : 0;
+          const width = maximum > 0 ? (stage.count / maximum) * 100 : 0;
+          return (
+            <li key={stage.event} className="grid gap-2 sm:grid-cols-[10rem_1fr_auto] sm:items-center sm:gap-4">
+              <span className="text-sm text-slate-300">{stage.name}</span>
+              <div className="h-3 overflow-hidden rounded-full bg-slate-950">
+                <div className="h-full rounded-full bg-lime-300 transition-[width]" style={{ width: `${width}%` }} />
+              </div>
+              <span className="text-xs tabular-nums text-slate-400">{stage.count.toLocaleString("en-IN")} <span className="text-slate-600">{index === 0 ? "events" : `· ${conversion.toFixed(1)}%`}</span></span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+function CompletionRankingPanel({ items }: { items: TopCompletedResource[] }) {
+  return (
+    <section className={`${panel} mt-5`}>
+      <h2 className="text-lg font-semibold">Top completed resources</h2>
+      {items.length ? <ol className="mt-4 divide-y divide-white/[.06]">{items.map((item, index) => <li key={item.resource_id} className="flex items-center justify-between gap-4 py-3 first:pt-0"><div className="flex min-w-0 items-center gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-lg bg-slate-950 text-[11px] text-lime-200">{index + 1}</span><p className="truncate text-sm font-medium text-slate-200">{item.title}</p></div><span className="shrink-0 text-xs text-slate-400">{item.completions.toLocaleString("en-IN")} completions</span></li>)}</ol> : <p className="mt-4 text-sm text-slate-400">No resource completions recorded yet.</p>}
+    </section>
   );
 }
 
