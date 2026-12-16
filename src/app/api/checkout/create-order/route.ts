@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
 
     const { data: profileResult, error: profileError } = await supabase
       .from("profiles")
-      .select("full_name, has_paid")
+      .select("full_name, has_paid, phone")
       .eq("id", user.id)
       .maybeSingle();
 
@@ -55,17 +55,19 @@ export async function POST(request: NextRequest) {
     let profile = profileResult;
     if (!profile) {
       const fullName = user.user_metadata?.full_name ?? "";
+      const phone = typeof user.user_metadata?.phone === "string" ? user.user_metadata.phone : null;
       const { error: upsertError } = await admin.from("profiles").upsert({
         id: user.id,
         email: user.email ?? "",
         full_name: fullName,
+        phone,
       });
 
       if (upsertError) {
         return NextResponse.json({ error: upsertError.message }, { status: 500 });
       }
 
-      profile = { full_name: fullName, has_paid: false };
+      profile = { full_name: fullName, has_paid: false, phone };
     }
 
     if (profile?.has_paid) {
@@ -95,6 +97,7 @@ export async function POST(request: NextRequest) {
         currency: "INR",
         name: "DE Launchpad",
         email: user.email,
+        phone: profile.phone,
       });
     }
 
@@ -157,6 +160,7 @@ export async function POST(request: NextRequest) {
       currency: "INR",
       name: profile?.full_name || "DE Launchpad",
       email: user.email,
+      phone: profile?.phone ?? null,
     });
   } catch (error) {
     return NextResponse.json(

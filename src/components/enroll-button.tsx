@@ -13,7 +13,7 @@ type RazorpayOptions = {
   name: string;
   description: string;
   order_id: string;
-  prefill?: { name?: string; email?: string };
+  prefill?: { name?: string; email?: string; contact?: string };
   theme: { color: string };
   modal: { ondismiss: () => void };
   handler: () => void;
@@ -73,6 +73,7 @@ export function EnrollButton({ className = "" }: { className?: string }) {
         currency?: string;
         name?: string;
         email?: string;
+        phone?: string | null;
       };
 
       if (response.status === 401) {
@@ -94,7 +95,7 @@ export function EnrollButton({ className = "" }: { className?: string }) {
         name: data.name ?? "DE Launchpad",
         description: "DE Launchpad enrollment",
         order_id: data.orderId,
-        prefill: { email: data.email },
+        prefill: { email: data.email, contact: data.phone ?? undefined },
         theme: { color: "#a3e635" },
         modal: { ondismiss: () => setCheckoutOpen(false) },
         handler: () => {
