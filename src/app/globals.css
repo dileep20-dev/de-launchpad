@@ -45,3 +45,27 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: Aria
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
   .architecture-particle { display: none; }
 }
+
+@media print {
+  @page { margin: 16mm; }
+  body { background: #fff !important; color: #111827 !important; }
+  .print-hide { display: none !important; }
+  .print-document { min-height: 0 !important; background: #fff !important; color: #111827 !important; padding: 0 !important; }
+  .print-document h1,
+  .print-document h2,
+  .print-document h3,
+  .print-document strong { color: #111827 !important; }
+  .print-document p,
+  .print-document li,
+  .print-document blockquote { color: #374151 !important; }
+  .print-document pre,
+  .print-document code { background: #f3f4f6 !important; color: #111827 !important; }
+  .print-module + .print-module { break-before: page; }
+  .print-resource { break-inside: avoid; }
+  .certificate-sheet {
+    min-height: 0 !important;
+    width: 100% !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
