@@ -27,7 +27,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
   const admin = createAdminClient();
   const [{ data: tracks, error: trackError }, { data: resources, error: resourceError }] = await Promise.all([
     admin.from("tracks").select("id, slug, title").order("sort_order", { ascending: true }),
-    admin.from("resources").select("id, track_id, title, resource_type, content_markdown, external_url, sort_order").order("track_id").order("sort_order", { ascending: true }),
+    admin.from("resources").select("id, track_id, title, resource_type, content_markdown, external_url, sort_order, module_number").order("track_id").order("module_number").order("sort_order", { ascending: true }),
   ]);
 
   if (trackError || resourceError) throw new Error("Unable to load admin resources.");
@@ -83,7 +83,7 @@ function ResourceForm({
   tracks: { id: string; title: string }[];
   action: (formData: FormData) => Promise<void>;
   submitLabel: string;
-  resource?: { id: string; track_id: string; title: string; resource_type: string; content_markdown: string | null; external_url: string | null; sort_order: number; trackTitle: string };
+  resource?: { id: string; track_id: string; title: string; resource_type: string; content_markdown: string | null; external_url: string | null; sort_order: number; module_number: number; trackTitle: string };
 }) {
   return (
     <form action={action} className="mt-5 grid gap-4 md:grid-cols-2">
@@ -91,6 +91,7 @@ function ResourceForm({
       <label className={labelClass}>Track<select className={fieldClass} name="track_id" defaultValue={resource?.track_id ?? tracks[0]?.id ?? ""} required>{tracks.map((track) => <option key={track.id} value={track.id}>{track.title}</option>)}</select></label>
       <label className={labelClass}>Resource type<select className={fieldClass} name="resource_type" defaultValue={resource?.resource_type ?? "note"} required><option value="note">Markdown note</option><option value="youtube">YouTube video</option><option value="interview_qa">Interview Q&amp;A</option></select></label>
       <label className={`${labelClass} md:col-span-2`}>Title<input className={fieldClass} name="title" defaultValue={resource?.title ?? ""} maxLength={200} required placeholder="e.g. PySpark DataFrame basics"/></label>
+      <label className={labelClass}>Module<select className={fieldClass} name="module_number" defaultValue={resource?.module_number ?? 1} required>{[1, 2, 3, 4, 5].map((module) => <option key={module} value={module}>Module {module}</option>)}</select></label>
       <label className={`${labelClass} md:col-span-2`}>Markdown content or Q&amp;A pairs<textarea className={`${fieldClass} min-h-40 font-mono text-xs leading-5`} name="content_markdown" defaultValue={resource?.content_markdown ?? ""} maxLength={100000} placeholder={'Write Markdown here. For interview Q&A, use:\nQuestion: Your question?\n\nAnswer: Your answer.'}/><span className="mt-1 block font-normal text-slate-500">For Q&amp;A, use repeated “Question:” and “Answer:” sections. Raw HTML is not rendered.</span></label>
       <label className={labelClass}>YouTube URL <span className="font-normal text-slate-500">(video resources)</span><input className={fieldClass} name="external_url" type="url" defaultValue={resource?.external_url ?? ""} placeholder="https://youtu.be/..."/></label>
       <label className={labelClass}>Sort order<input className={fieldClass} name="sort_order" type="number" min="0" max="100000" step="1" defaultValue={resource?.sort_order ?? 0}/></label>

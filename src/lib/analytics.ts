@@ -8,6 +8,8 @@ export type AnalyticsEventName =
   | "track_opened"
   | "resource_clicked"
   | "resource_completed"
+  | "track_quiz_passed"
+  | "track_quiz_failed"
   | "signup_completed"
   | "login_completed"
   | "chatbot_message_sent";

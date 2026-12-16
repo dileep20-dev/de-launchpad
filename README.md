@@ -12,7 +12,7 @@ A Next.js App Router starter for DE Launchpad, built with TypeScript, Tailwind C
 1. Install Node.js if it is not already available in your environment.
 2. Install project dependencies with `npm install`.
 3. Copy `.env.example` to `.env.local`. Set the Supabase project URL and anon/publishable key from **Supabase → Project Settings → API**, plus the service-role key, Razorpay key ID, key secret, and webhook secret. Keep all values without the `NEXT_PUBLIC_` prefix server-only.
-4. Apply `supabase/migrations/20261215000000_initial_schema.sql` in the Supabase SQL Editor (or with the Supabase CLI).
+4. Apply every SQL file in `supabase/migrations/` in filename order in the Supabase SQL Editor (or with the Supabase CLI), then run `supabase/seed.sql`.
 5. In **Supabase → Authentication → URL Configuration**, set the site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback` to the redirect URL allow list.
 6. Start the development server with `npm run dev`, then open `http://localhost:3000`.
 
@@ -26,9 +26,9 @@ The PWA manifest is served at `/manifest.webmanifest`. On iOS, students can use 
 
 ## Student resources and admin
 
-Apply `supabase/seed.sql` after the initial schema migration to add the six curriculum tracks and sample notes, video search links, and interview questions. Paid users can browse them from `/dashboard`; unpaid users are sent back to the enrollment page. Resource content is rendered as Markdown without raw HTML and video URLs are limited to YouTube hosts.
+The seed adds the six curriculum tracks, five module notes per track, and ten assessment questions per track; rerun it after applying the LMS migration to populate existing environments. Paid students start with SQL and unlock each subsequent track by passing its ten-question assessment with at least 70%. Each module’s resources must be marked complete before a student can take that track’s assessment. Passing attempts receive a downloadable completion certificate. Resource content is rendered as Markdown without raw HTML and video URLs are limited to YouTube hosts.
 
-Set the server-only `ADMIN_EMAIL` to the exact email for the admin’s Supabase Auth account. That account can open `/admin` to create, edit, and delete notes, YouTube links, and Interview Prep Q&A. Admin server actions verify the signed-in user again and write with the server-only service role key; keep that key out of client code and public environment variables.
+Set the server-only `ADMIN_EMAIL` to the exact email for the admin’s Supabase Auth account. That account can open `/admin` to create, edit, and delete notes, YouTube links, and Interview Prep Q&A, and assign resources to Modules 1–5. Admin server actions verify the signed-in user again and write with the server-only service role key; keep that key out of client code and public environment variables. Admins can review all tracks without completing earlier assessments.
 
 ## Data access and payment security
 

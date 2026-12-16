@@ -4,6 +4,7 @@ import { isValidElement, useState, type ComponentPropsWithoutRef, type ReactNode
 import ReactMarkdown from "react-markdown";
 import { ResourceClickTracker } from "@/components/resource-click-tracker";
 import { ResourceCompletionButton } from "@/components/resource-completion-button";
+import { TRACK_MODULES } from "@/lib/lms-constants";
 
 type Resource = {
   id: string;
@@ -12,6 +13,7 @@ type Resource = {
   content_markdown: string | null;
   external_url: string | null;
   sort_order: number;
+  module_number: number;
 };
 
 function getYouTubeVideoId(value: string) {
@@ -126,26 +128,27 @@ function YouTubePreview({ videoId, embedUrl, title }: { videoId: string; embedUr
   );
 }
 
-type ResourceFilter = "all" | Resource["resource_type"];
+type ResourceFilter = Resource["resource_type"];
 
 const filters: { value: ResourceFilter; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "note", label: "Notes" },
+  { value: "note", label: "A–Z Notes" },
   { value: "youtube", label: "Videos" },
-  { value: "interview_qa", label: "Interview Q&A" },
+  { value: "interview_qa", label: "Interview Prep" },
 ];
 
 export function ResourceContent({ resources, userId, completedResourceIds }: { resources: Resource[]; userId: string; completedResourceIds: Set<string> }) {
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<ResourceFilter>("all");
+  const [filter, setFilter] = useState<ResourceFilter>("note");
+  const [activeModule, setActiveModule] = useState(1);
 
   if (resources.length === 0) {
     return <p className="rounded-2xl border border-dashed border-slate-700 p-8 text-sm text-slate-400">No resources have been added to this track yet.</p>;
   }
 
   const normalizedSearch = search.trim().toLowerCase();
-  const filteredResources = resources.filter((resource) => {
-    const matchesType = filter === "all" || resource.resource_type === filter;
+  const moduleResources = resources.filter((resource) => resource.module_number === activeModule);
+  const filteredResources = moduleResources.filter((resource) => {
+    const matchesType = resource.resource_type === filter;
     const searchableText = `${resource.title} ${resource.content_markdown ?? ""}`.toLowerCase();
     return matchesType && (!normalizedSearch || searchableText.includes(normalizedSearch));
   });
@@ -153,6 +156,25 @@ export function ResourceContent({ resources, userId, completedResourceIds }: { r
   return (
     <div className="space-y-5">
       <div className="space-y-4 rounded-2xl border border-white/[.08] bg-slate-900/70 p-4">
+        <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Track modules">
+          {TRACK_MODULES.map((module) => {
+            const moduleResources = resources.filter((resource) => resource.module_number === module.number);
+            const completedCount = moduleResources.filter((resource) => completedResourceIds.has(resource.id)).length;
+            return (
+              <button
+                key={module.number}
+                type="button"
+                role="tab"
+                aria-selected={activeModule === module.number}
+                onClick={() => setActiveModule(module.number)}
+                className={`min-w-max rounded-xl border px-3.5 py-2.5 text-left transition ${activeModule === module.number ? "border-lime-300/40 bg-lime-300/10 text-lime-100" : "border-white/10 text-slate-400 hover:text-white"}`}
+              >
+                <span className="block text-xs font-semibold">Module {module.number}</span>
+                <span className="mt-1 block text-[10px]">{module.title} · {completedCount}/{moduleResources.length}</span>
+              </button>
+            );
+          })}
+        </div>
         <label className="block">
           <span className="sr-only">Search resources</span>
           <input value={search} onChange={(event) => setSearch(event.target.value)} type="search" placeholder="Search resources…" className="w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none placeholder:text-slate-500 focus:border-lime-300/50" />
@@ -161,7 +183,10 @@ export function ResourceContent({ resources, userId, completedResourceIds }: { r
           {filters.map((item) => <button key={item.value} type="button" aria-pressed={filter === item.value} onClick={() => setFilter(item.value)} className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-medium transition ${filter === item.value ? "border-lime-300/40 bg-lime-300/10 text-lime-200" : "border-white/10 text-slate-400 hover:text-white"}`}>{item.label}</button>)}
         </div>
       </div>
+      <div>
+        <p className="mb-4 text-sm font-medium text-slate-300">Module {activeModule}: {TRACK_MODULES[activeModule - 1].title}</p>
       {filteredResources.length ? <div className="space-y-5">{filteredResources.map((resource) => <ResourceCard key={resource.id} resource={resource} userId={userId} completed={completedResourceIds.has(resource.id)} />)}</div> : <p className="rounded-2xl border border-dashed border-slate-700 p-8 text-sm text-slate-400">No resources match your search or filter.</p>}
+      </div>
     </div>
   );
 }

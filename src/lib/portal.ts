@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { isAdminEmail } from "@/lib/lms";
 import { createClient } from "@/lib/supabase/server";
 
 export async function requirePaidStudent() {
@@ -12,7 +13,9 @@ export async function requirePaidStudent() {
     .eq("id", user.id)
     .maybeSingle();
 
-  if (profileError || profile?.has_paid !== true) redirect("/");
+  const isAdmin = isAdminEmail(user.email);
+  if (profileError || (profile?.has_paid !== true && !isAdmin)) redirect("/");
 
-  return { supabase, user, profile };
+  if (!profile) redirect("/");
+  return { supabase, user, profile, isAdmin };
 }

@@ -27,6 +27,8 @@ function readResource(formData: FormData) {
   const externalUrl = String(formData.get("external_url") ?? "").trim();
   const rawSortOrder = String(formData.get("sort_order") ?? "0").trim();
   const sortOrder = Number(rawSortOrder || "0");
+  const rawModuleNumber = String(formData.get("module_number") ?? "1").trim();
+  const moduleNumber = Number(rawModuleNumber || "1");
 
   if (id && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
     throw new Error("Invalid resource ID.");
@@ -37,6 +39,7 @@ function readResource(formData: FormData) {
   if (!title || title.length > 200) throw new Error("Title is required and must be 200 characters or fewer.");
   if (!RESOURCE_TYPES.includes(resourceType as (typeof RESOURCE_TYPES)[number])) throw new Error("Choose a valid resource type.");
   if (!Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder > 100_000) throw new Error("Sort order must be a non-negative whole number.");
+  if (!Number.isInteger(moduleNumber) || moduleNumber < 1 || moduleNumber > 5) throw new Error("Choose a module from 1 to 5.");
   if (contentMarkdown.length > 100_000) throw new Error("Resource content must be under 100 KB.");
 
   let normalizedUrl: string | null = null;
@@ -64,6 +67,7 @@ function readResource(formData: FormData) {
     content_markdown: resourceType === "youtube" ? null : contentMarkdown,
     external_url: normalizedUrl,
     sort_order: sortOrder,
+    module_number: moduleNumber,
   };
 }
 
