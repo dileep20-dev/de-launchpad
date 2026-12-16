@@ -5,6 +5,7 @@ import { requirePaidStudent } from "@/lib/portal";
 import { ResourceContent } from "@/components/resource-content";
 import { TrackOpenTracker } from "@/components/track-open-tracker";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
+import { PipelineVisual } from "@/components/pipeline-visual";
 
 const trackArtwork: Record<string, string> = {
   "aws-cloud": "/images/de-launchpad-thumbnail.png",
@@ -54,10 +55,14 @@ export default async function TrackPage({ params }: { params: Promise<{ slug: st
         </div>
       </header>
       <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8 md:py-14 lg:px-12">
-        <div className="grid gap-8 md:grid-cols-[.8fr_1.2fr] md:items-center">
-          <div className="relative aspect-[1.7] overflow-hidden rounded-2xl border border-white/10 bg-slate-900 md:aspect-[1.35]"><Image src={trackArtwork[track.slug] ?? "/images/de-launchpad-thumbnail.png"} alt="" fill sizes="(max-width: 768px) 100vw, 40vw" className="object-cover"/><div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 to-transparent"/></div>
-          <div><p className="mb-3 text-[10px] font-semibold uppercase tracking-[.2em] text-lime-300">Learning track</p><h1 className="text-4xl font-semibold tracking-[-.05em] sm:text-6xl">{track.title}</h1><p className="mt-4 max-w-2xl text-sm leading-6 text-slate-400 sm:text-base">{track.description}</p></div>
-        </div>
+        <header className="relative isolate overflow-hidden rounded-[2rem] border border-sky-300/15 bg-slate-900/65 p-5 sm:p-8">
+          <PipelineVisual className="inset-0" includeOptionalVideo />
+          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/65 to-slate-950/25" />
+          <div className="relative z-10 grid gap-7 md:grid-cols-[.8fr_1.2fr] md:items-center">
+            <div className="relative aspect-[1.7] overflow-hidden rounded-2xl border border-sky-200/15 bg-slate-900/70 shadow-[0_0_30px_rgba(31,107,255,.1)] md:aspect-[1.35]"><Image src={trackArtwork[track.slug] ?? "/images/de-launchpad-thumbnail.png"} alt="" fill sizes="(max-width: 768px) 100vw, 40vw" className="object-cover"/><div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 to-transparent"/></div>
+            <div><p className="mb-3 text-[10px] font-semibold uppercase tracking-[.2em] text-sky-300">Learning track</p><h1 className="text-4xl font-semibold tracking-[-.05em] text-white sm:text-6xl">{track.title}</h1><p className="mt-4 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">{track.description}</p></div>
+          </div>
+        </header>
         <div className="mx-auto mt-10 max-w-4xl"><div className="mb-5 flex items-center justify-between border-b border-white/[.08] pb-4"><h2 className="text-xl font-semibold tracking-tight">Your resources</h2><span className="text-xs text-slate-500">{resources?.length ?? 0} items</span></div><ResourceContent resources={resources ?? []} userId={user.id} completedResourceIds={completedResourceIds} /></div>
       </section>
       <MobileBottomNav isAdmin={isAdmin} />

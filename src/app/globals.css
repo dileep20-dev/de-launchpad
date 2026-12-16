@@ -17,7 +17,19 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: Aria
 .grain { background-image: radial-gradient(rgba(23, 35, 30, .11) .6px, transparent .6px); background-size: 7px 7px; }
 .card-image { transition: transform .5s cubic-bezier(.2,.8,.2,1); }
 .track-card:hover .card-image { transform: scale(1.035); }
+.pipeline-visual { background: radial-gradient(ellipse at 68% 42%, rgba(31, 107, 255, .17), transparent 35%), radial-gradient(ellipse at 22% 78%, rgba(56, 189, 248, .1), transparent 42%); }
+.pipeline-base-line { stroke: rgba(148, 163, 184, .14); stroke-width: 1.5; }
+.pipeline-flow-line { stroke-width: 2; stroke-dasharray: 8 18; animation: pipeline-dash 14s linear infinite; }
+.pipeline-flow-line-delayed { animation-delay: -7s; }
+.pipeline-cloud { fill: rgba(15, 23, 42, .72); stroke: rgba(56, 189, 248, .55); stroke-width: 1.5; filter: drop-shadow(0 0 18px rgba(31, 107, 255, .38)); }
+.pipeline-cloud-detail { stroke: rgba(56, 189, 248, .8); stroke-width: 2; stroke-linecap: round; }
+.pipeline-node { transform-box: fill-box; transform-origin: center; animation: pipeline-pulse 3.8s ease-in-out infinite; }
+.pipeline-node-delayed { animation-delay: -1.9s; }
+.dashboard-card-enter { opacity: 0; animation: dashboard-card-enter .7s cubic-bezier(.2,.75,.25,1) forwards; }
+@keyframes pipeline-dash { to { stroke-dashoffset: -260; } }
+@keyframes pipeline-pulse { 0%, 100% { opacity: .68; transform: scale(.88); } 50% { opacity: 1; transform: scale(1.14); } }
+@keyframes dashboard-card-enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }

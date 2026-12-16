@@ -4,6 +4,7 @@ import { signOut } from "@/app/actions";
 import { requirePaidStudent } from "@/lib/portal";
 import { UserIdentifyTracker } from "@/components/user-identify-tracker";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
+import { PipelineVisual } from "@/components/pipeline-visual";
 
 const trackArtwork: Record<string, { image: string; tag: string }> = {
   "aws-cloud": { image: "/images/de-launchpad-thumbnail.png", tag: "CLOUD PLATFORM" },
@@ -53,32 +54,38 @@ export default async function DashboardPage() {
         </div>
       </header>
       <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 md:py-16 lg:px-12">
-        <p className="mb-4 text-[10px] font-semibold uppercase tracking-[.2em] text-lime-300">Your student dashboard</p>
-        <h1 className="text-4xl font-semibold tracking-[-.05em] sm:text-6xl">Welcome back, <span className="text-lime-300">{profile.full_name || "learner"}.</span></h1>
-        <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-400 sm:text-base">Choose a track and keep building your data engineering skills. Your enrollment is active and all curriculum resources are unlocked.</p>
-        <section id="progress" className="mt-8 scroll-mt-6 rounded-2xl border border-lime-300/20 bg-gradient-to-br from-lime-300/[.09] to-slate-900 p-5 sm:p-7">
+        <header className="relative isolate overflow-hidden rounded-[2rem] border border-sky-300/15 bg-slate-900/65 px-6 py-9 sm:px-10 sm:py-12">
+          <PipelineVisual className="inset-0" includeOptionalVideo />
+          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/55 to-slate-950/20" />
+          <div className="relative z-10">
+            <p className="mb-4 text-[10px] font-semibold uppercase tracking-[.2em] text-sky-300">Your student dashboard</p>
+            <h1 className="text-4xl font-semibold tracking-[-.05em] sm:text-6xl">Welcome back, <span className="text-sky-300">{profile.full_name || "learner"}.</span></h1>
+            <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">Choose a track and keep building your data engineering skills. Your enrollment is active and all curriculum resources are unlocked.</p>
+          </div>
+        </header>
+        <section id="progress" className="mt-8 scroll-mt-6 rounded-2xl border border-sky-300/20 bg-gradient-to-br from-sky-300/[.08] to-slate-900 p-5 sm:p-7">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <div><p className="text-[10px] font-semibold uppercase tracking-[.18em] text-lime-300">Overall progress</p><p className="mt-2 text-2xl font-semibold tracking-tight text-white">{overallProgress}% <span className="text-base font-medium text-slate-400">completed</span></p></div>
+            <div><p className="text-[10px] font-semibold uppercase tracking-[.18em] text-sky-300">Overall progress</p><p className="mt-2 text-2xl font-semibold tracking-tight text-white">{overallProgress}% <span className="text-base font-medium text-slate-400">completed</span></p></div>
             <p className="text-sm text-slate-400">{completedCount} of {allResources.length} resources</p>
           </div>
           <div className="mt-5 h-2.5 overflow-hidden rounded-full bg-slate-950/80" role="progressbar" aria-label="Overall curriculum progress" aria-valuenow={overallProgress} aria-valuemin={0} aria-valuemax={100}>
-            <div className="h-full rounded-full bg-lime-300 transition-[width]" style={{ width: `${overallProgress}%` }} />
+            <div className="h-full rounded-full bg-gradient-to-r from-[#1F6BFF] to-[#38BDF8] transition-[width]" style={{ width: `${overallProgress}%` }} />
           </div>
         </section>
         <div id="tracks" className="scroll-mt-6" />
         {tracks?.length ? <div className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {tracks.map((track) => {
+          {tracks.map((track, index) => {
             const artwork = trackArtwork[track.slug] ?? { image: "/images/de-launchpad-thumbnail.png", tag: "LEARNING TRACK" };
             const trackTotal = resourceCounts.get(track.id) ?? 0;
             const trackCompleted = completionCounts.get(track.id) ?? 0;
             const progress = trackTotal > 0 ? Math.round((trackCompleted / trackTotal) * 100) : 0;
             return (
-              <Link key={track.id} href={`/dashboard/${track.slug}`} className="group overflow-hidden rounded-2xl border border-white/[.08] bg-slate-900 transition hover:-translate-y-1 hover:border-lime-300/30 hover:shadow-xl hover:shadow-black/20">
-                <div className="relative aspect-[1.8] overflow-hidden bg-slate-800"><Image src={artwork.image} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw" className="object-cover transition duration-500 group-hover:scale-105"/><span className="absolute left-4 top-4 rounded-full border border-white/15 bg-slate-950/75 px-3 py-1 text-[9px] font-semibold tracking-[.14em] text-lime-100 backdrop-blur">{artwork.tag}</span></div>
-                <div className="p-5"><div className="flex items-start justify-between gap-4"><div><h2 className="text-xl font-semibold tracking-tight text-white">{track.title}</h2><p className="mt-2 text-sm leading-5 text-slate-400">{track.description}</p></div><span className="grid size-9 shrink-0 place-items-center rounded-full border border-slate-700 text-sm text-lime-200 transition group-hover:border-lime-300/50">↗</span></div>
-                  <div className="mt-5 flex items-center justify-between text-xs"><span className="font-medium text-slate-300">% Completed</span><span className="tabular-nums text-lime-200">{progress}% <span className="text-slate-500">({trackCompleted}/{trackTotal})</span></span></div>
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-950" role="progressbar" aria-label={`${track.title} completion`} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full bg-lime-300 transition-[width]" style={{ width: `${progress}%` }} /></div>
-                  <p className="mt-4 text-xs font-medium text-slate-500">Open track <span className="text-lime-300">→</span></p>
+              <Link key={track.id} href={`/dashboard/${track.slug}`} style={{ animationDelay: `${index * 80}ms` }} className="dashboard-card-enter group overflow-hidden rounded-2xl border border-white/[.09] bg-slate-900/70 shadow-[inset_0_1px_0_rgba(255,255,255,.04)] backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-sky-300/35 hover:shadow-[0_0_34px_rgba(56,189,248,.12)]">
+                <div className="relative aspect-[1.8] overflow-hidden bg-slate-800"><Image src={artwork.image} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw" className="object-cover transition duration-500 group-hover:scale-105"/><span className="absolute left-4 top-4 rounded-full border border-sky-200/20 bg-slate-950/75 px-3 py-1 text-[9px] font-semibold tracking-[.14em] text-sky-100 backdrop-blur">{artwork.tag}</span></div>
+                <div className="p-5"><div className="flex items-start justify-between gap-4"><div><h2 className="text-xl font-semibold tracking-[-.03em] text-white">{track.title}</h2><p className="mt-2 text-sm leading-5 text-slate-400">{track.description}</p></div><span className="grid size-9 shrink-0 place-items-center rounded-full border border-slate-700 text-sm text-sky-200 transition group-hover:border-sky-300/50">↗</span></div>
+                  <div className="mt-5 flex items-center justify-between text-xs"><span className="font-medium text-slate-300">% Completed</span><span className="tabular-nums text-sky-200">{progress}% <span className="text-slate-500">({trackCompleted}/{trackTotal})</span></span></div>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-950" role="progressbar" aria-label={`${track.title} completion`} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full bg-gradient-to-r from-[#1F6BFF] to-[#38BDF8] transition-[width]" style={{ width: `${progress}%` }} /></div>
+                  <p className="mt-4 text-xs font-medium text-slate-500">Open track <span className="text-sky-300">→</span></p>
                 </div>
               </Link>
             );
