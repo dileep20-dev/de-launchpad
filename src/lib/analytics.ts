@@ -9,7 +9,8 @@ export type AnalyticsEventName =
   | "resource_clicked"
   | "resource_completed"
   | "signup_completed"
-  | "login_completed";
+  | "login_completed"
+  | "chatbot_message_sent";
 
 export type AnalyticsProperties = Record<string, string | number | boolean | null>;
 

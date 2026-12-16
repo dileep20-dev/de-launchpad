@@ -13,6 +13,7 @@ const ALLOWED_EVENTS = new Set<AnalyticsEventName>([
   "resource_completed",
   "signup_completed",
   "login_completed",
+  "chatbot_message_sent",
 ]);
 const MAX_BODY_BYTES = 8_192;
 
