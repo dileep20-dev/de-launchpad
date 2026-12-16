@@ -101,7 +101,7 @@ export async function POST(request: NextRequest) {
     .from("profiles")
     .update({ has_paid: true })
     .eq("id", checkout.user_id)
-    .select("id")
+    .select("id, email")
     .maybeSingle();
 
   if (profileUpdateError || !updatedProfile) {
@@ -126,7 +126,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Could not record payment analytics." }, { status: 500 });
   }
   if (!analyticsError) {
-    void sendAmplitudeServerEvent("payment_succeeded", checkout.user_id, paymentProperties);
+    void sendAmplitudeServerEvent("payment_succeeded", checkout.user_id, paymentProperties, updatedProfile.email);
   }
 
   return NextResponse.json({ received: true });

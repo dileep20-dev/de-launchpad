@@ -1,9 +1,10 @@
 import "server-only";
 
 export async function sendAmplitudeServerEvent(
-  eventType: string,
+  eventName: string,
   userId: string | null,
-  eventProperties: Record<string, string | number | boolean | null>,
+  properties: Record<string, string | number | boolean | null>,
+  userEmail?: string | null,
 ) {
   const apiKey = process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY;
   if (!apiKey) return;
@@ -15,10 +16,9 @@ export async function sendAmplitudeServerEvent(
       body: JSON.stringify({
         api_key: apiKey,
         events: [{
-          event_type: eventType,
-          ...(userId ? { user_id: userId } : {}),
-          event_properties: eventProperties,
-          time: Date.now(),
+          ...(userEmail || userId ? { user_id: userEmail || userId } : {}),
+          event_type: eventName,
+          event_properties: properties,
         }],
       }),
       signal: AbortSignal.timeout(3_000),
