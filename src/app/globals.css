@@ -26,10 +26,22 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: Aria
 .pipeline-node { transform-box: fill-box; transform-origin: center; animation: pipeline-pulse 3.8s ease-in-out infinite; }
 .pipeline-node-delayed { animation-delay: -1.9s; }
 .dashboard-card-enter { opacity: 0; animation: dashboard-card-enter .7s cubic-bezier(.2,.75,.25,1) forwards; }
+.architecture-scene { animation: architecture-scene-enter .65s cubic-bezier(.2,.75,.25,1) both; }
+.architecture-flow { stroke-dasharray: 4 6; animation: architecture-flow 2.8s linear infinite; }
+.architecture-node-dot { transform-box: fill-box; transform-origin: center; animation: pipeline-pulse 2.4s ease-in-out infinite; }
+.architecture-particle { opacity: 0; }
+.architecture-particle-first { animation: architecture-particle-first 3.4s linear infinite; }
+.architecture-particle-second { animation: architecture-particle-second 3.4s linear infinite; }
+.architecture-step { animation: architecture-scene-enter .35s ease both; }
 @keyframes pipeline-dash { to { stroke-dashoffset: -260; } }
 @keyframes pipeline-pulse { 0%, 100% { opacity: .68; transform: scale(.88); } 50% { opacity: 1; transform: scale(1.14); } }
 @keyframes dashboard-card-enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes architecture-scene-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes architecture-flow { to { stroke-dashoffset: -20; } }
+@keyframes architecture-particle-first { 0%, 12% { opacity: 0; transform: translateX(0); } 20%, 76% { opacity: 1; } 90%, 100% { opacity: 0; transform: translateX(36px); } }
+@keyframes architecture-particle-second { 0%, 38% { opacity: 0; transform: translateX(0); } 46%, 88% { opacity: 1; } 100% { opacity: 0; transform: translateX(36px); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  .architecture-particle { display: none; }
 }

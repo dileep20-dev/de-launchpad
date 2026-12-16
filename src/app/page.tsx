@@ -4,12 +4,15 @@ import { EnrollButton } from "@/components/enroll-button";
 import { LandingViewTracker } from "@/components/landing-view-tracker";
 import { UserIdentifyTracker } from "@/components/user-identify-tracker";
 import { createClient } from "@/lib/supabase/server";
+import { ArchitectureShowcase } from "@/components/architecture-showcase";
 
 const curriculum = [
-  { number: "01", title: "Cloud foundations", topics: ["AWS", "Azure", "Cosmos DB"], description: "Get comfortable with the cloud platforms and services behind modern data systems.", image: "/images/track-azure-cosmos-db.png", alt: "Cloud databases and data engineering" },
-  { number: "02", title: "Data modeling & SQL", topics: ["SQL", "SCD Type 1", "SCD Type 2"], description: "Query, model, and manage changing data with patterns used in production warehouses.", image: "/images/track-data-pipelines.png", alt: "Data pipeline concepts" },
-  { number: "03", title: "Python at scale", topics: ["Python", "PySpark"], description: "Write clean code and transform large datasets with distributed processing.", image: "/images/track-python-pyspark.png", alt: "Python and PySpark programming" },
-  { number: "04", title: "Pipelines & career prep", topics: ["Data Pipelines", "Interview Prep"], description: "Bring the pieces together, practice explaining your work, and prepare for interviews.", image: "/images/track-interview-prep.png", alt: "Data engineering interview preparation" },
+  { number: "01", title: "Cloud Platforms", topics: ["AWS · S3 · Glue · EMR · Redshift", "Azure · ADF · ADLS · Synapse · Cosmos DB", "GCP · BigQuery"], description: "Build cloud fluency across the storage, compute, integration, and warehouse services data teams use.", image: "/images/track-azure-cosmos-db.png", alt: "Cloud platforms and data engineering" },
+  { number: "02", title: "Data Modeling & SQL", topics: ["Window Functions", "CTEs", "Star & Snowflake Schema", "SCD Type 1", "SCD Type 2"], description: "Query confidently and design dimensional models that make business data understandable.", image: "/images/track-data-pipelines.png", alt: "SQL data modeling concepts" },
+  { number: "03", title: "Big Data & Distributed Processing", topics: ["Python", "PySpark RDDs", "DataFrames", "Broadcast Joins", "Partitioning", "Shuffling", "Parquet", "Delta Lake"], description: "Understand distributed compute, optimize Spark workloads, and choose durable analytical formats.", image: "/images/track-python-pyspark.png", alt: "Python and distributed data processing" },
+  { number: "04", title: "Streaming & Orchestration", topics: ["Apache Kafka", "Spark Structured Streaming", "Apache Airflow", "dbt", "CI/CD"], description: "Orchestrate dependable batch and streaming pipelines from ingestion through deployment.", image: "/images/track-data-pipelines.png", alt: "Streaming and orchestration pipelines" },
+  { number: "05", title: "Data Quality & System Design", topics: ["Great Expectations", "Data Catalogs", "End-to-End System Design"], description: "Build trustworthy data systems with discoverability, validation, and thoughtful architecture.", image: "/images/track-data-pipelines.png", alt: "Data quality and system design" },
+  { number: "06", title: "Interview Prep", topics: ["End-to-End System Design", "Data Engineering Interview Prep", "Clear Technical Communication"], description: "Practice explaining tradeoffs and designing complete systems for real engineering scenarios.", image: "/images/track-interview-prep.png", alt: "Data engineering system design and interview preparation" },
 ];
 
 const outcomes = [
@@ -55,14 +58,9 @@ export default async function Home() {
             <span className="inline-flex items-center gap-2"><span className="text-lime-300">✓</span> Interview prep</span>
           </div>
         </div>
-        <div className="relative mx-auto w-full max-w-[540px] lg:mr-0">
+        <div className="relative mx-auto w-full max-w-[580px] lg:mr-0">
           <div className="absolute -inset-8 rounded-[3rem] bg-gradient-to-br from-lime-300/10 via-sky-400/[.06] to-transparent blur-2xl" />
-          <div className="relative aspect-[1.04] overflow-hidden rounded-[2rem] border border-white/10 bg-slate-900 shadow-2xl shadow-black/30">
-            <Image src="/images/de-launchpad-thumbnail.png" alt="DE Launchpad — build your data engineering career" fill priority sizes="(max-width: 1024px) 90vw, 45vw" className="object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-slate-950/15" />
-            <div className="absolute inset-x-5 bottom-5 flex items-end justify-between sm:inset-x-7 sm:bottom-7"><div><p className="text-[10px] font-semibold uppercase tracking-[.18em] text-lime-200">Learn · Build · Grow</p><p className="mt-2 text-xl font-semibold tracking-tight text-white sm:text-2xl">Your career, in motion.</p></div><span className="grid size-11 place-items-center rounded-full border border-white/30 bg-white/10 text-lg text-white backdrop-blur">↗</span></div>
-          </div>
-          <div className="absolute -bottom-5 -left-3 flex items-center gap-3 rounded-2xl border border-white/10 bg-slate-900/95 p-4 shadow-xl backdrop-blur sm:-left-7"><span className="grid size-10 place-items-center rounded-xl bg-lime-300/10 text-lg text-lime-200">✳</span><span><span className="block text-[10px] font-medium uppercase tracking-[.13em] text-slate-400">Focused curriculum</span><span className="mt-1 block text-sm font-semibold text-white">One clear path forward</span></span></div>
+          <ArchitectureShowcase />
         </div>
       </section>
 
@@ -72,15 +70,15 @@ export default async function Home() {
             <div><p className="mb-4 text-[10px] font-semibold uppercase tracking-[.2em] text-lime-300">A complete learning path</p><h2 className="max-w-2xl text-4xl font-semibold leading-[1.02] tracking-[-.05em] sm:text-6xl">From core concepts to <span className="text-slate-400">career-ready.</span></h2></div>
             <p className="max-w-sm text-sm leading-6 text-slate-400">A focused curriculum that connects cloud platforms, data fundamentals, engineering practice, and interview skills.</p>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {curriculum.map((track) => (
               <article key={track.number} className="group overflow-hidden rounded-2xl border border-white/[.08] bg-slate-950 transition duration-300 hover:-translate-y-1 hover:border-lime-300/30 hover:shadow-[0_18px_50px_rgba(0,0,0,.24)]">
-                <div className="relative aspect-[1.65] overflow-hidden bg-slate-900"><Image src={track.image} alt={track.alt} fill sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" /><span className="absolute left-3 top-3 rounded-full border border-white/15 bg-slate-950/70 px-2.5 py-1 text-[9px] font-semibold tracking-[.12em] text-lime-100 backdrop-blur">MODULE {track.number}</span></div>
+                <div className="relative aspect-square overflow-hidden bg-slate-900 p-4 sm:p-5"><Image src={track.image} alt={track.alt} fill sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw" className="object-contain p-3 transition duration-500 group-hover:scale-[1.03]" /><span className="absolute left-3 top-3 rounded-full border border-white/15 bg-slate-950/80 px-2.5 py-1 text-[9px] font-semibold tracking-[.12em] text-lime-100 backdrop-blur">MODULE {track.number}</span></div>
                 <div className="p-5"><h3 className="text-lg font-semibold tracking-tight text-white">{track.title}</h3><p className="mt-2 text-sm leading-5 text-slate-400">{track.description}</p><ul className="mt-4 flex flex-wrap gap-1.5">{track.topics.map((topic) => <li key={topic} className="rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 text-[10px] font-medium text-slate-300">{topic}</li>)}</ul></div>
               </article>
             ))}
           </div>
-          <div className="mt-7 flex flex-wrap items-center gap-2 rounded-2xl border border-white/[.07] bg-slate-950/70 p-4 sm:gap-3 sm:p-5"><span className="mr-1 text-xs font-semibold text-slate-300">Also included</span>{["SQL practice", "SCD Type 1 & 2", "Cloud concepts", "Interview Q&A"].map((item) => <span key={item} className="rounded-full bg-white/[.06] px-3 py-1.5 text-[11px] text-slate-300">{item}</span>)}</div>
+          <div className="mt-7 flex flex-wrap items-center gap-2 rounded-2xl border border-white/[.07] bg-slate-950/70 p-4 sm:gap-3 sm:p-5"><span className="mr-1 text-xs font-semibold text-slate-300">One end-to-end learning path</span>{["Cloud", "Model", "Process", "Stream", "Orchestrate", "Validate", "Design"].map((item) => <span key={item} className="rounded-full bg-white/[.06] px-3 py-1.5 text-[11px] text-slate-300">{item}</span>)}</div>
         </div>
       </section>
 
