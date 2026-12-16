@@ -1,12 +1,13 @@
 "use client";
 
-import { init, track } from "@amplitude/analytics-browser";
+import { Identify, identify, init, setUserId, track } from "@amplitude/analytics-browser";
 
 export type AnalyticsEventName =
   | "landing_viewed"
   | "checkout_started"
   | "track_opened"
-  | "resource_clicked";
+  | "resource_clicked"
+  | "resource_completed";
 
 export type AnalyticsProperties = Record<string, string | number | boolean | null>;
 
@@ -18,6 +19,24 @@ function initializeAmplitude() {
 
   init(apiKey, { defaultTracking: false });
   amplitudeInitialized = true;
+}
+
+export function identifyUser(userId: string, email: string, traits: Record<string, string | number | boolean> = {}) {
+  if (typeof window === "undefined") return;
+
+  initializeAmplitude();
+  if (amplitudeInitialized) {
+    try {
+      setUserId(email);
+      const userTraits = new Identify().set("user_id", userId);
+      for (const [key, value] of Object.entries(traits)) {
+        userTraits.set(key, value);
+      }
+      void identify(userTraits).promise.catch(() => undefined);
+    } catch {
+      // Analytics failures must not interrupt the student experience.
+    }
+  }
 }
 
 export function trackEvent(eventName: AnalyticsEventName, properties: AnalyticsProperties = {}) {

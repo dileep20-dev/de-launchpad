@@ -10,6 +10,7 @@ const ALLOWED_EVENTS = new Set<AnalyticsEventName>([
   "checkout_started",
   "track_opened",
   "resource_clicked",
+  "resource_completed",
 ]);
 const MAX_BODY_BYTES = 8_192;
 

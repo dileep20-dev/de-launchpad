@@ -16,7 +16,7 @@ const trackArtwork: Record<string, string> = {
 
 export default async function TrackPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const { supabase } = await requirePaidStudent();
+  const { supabase, user } = await requirePaidStudent();
   const { data: track, error: trackError } = await supabase
     .from("tracks")
     .select("id, slug, title, description")
@@ -34,6 +34,14 @@ export default async function TrackPage({ params }: { params: Promise<{ slug: st
 
   if (resourceError) throw new Error("Unable to load this track’s resources right now.");
 
+  const { data: completions, error: completionError } = await supabase
+    .from("resource_completions")
+    .select("resource_id")
+    .eq("user_id", user.id);
+  if (completionError) throw new Error("Unable to load your resource progress right now.");
+
+  const completedResourceIds = new Set((completions ?? []).map((completion) => completion.resource_id));
+
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100">
       <TrackOpenTracker slug={track.slug} />
@@ -48,7 +56,7 @@ export default async function TrackPage({ params }: { params: Promise<{ slug: st
           <div className="relative aspect-[1.7] overflow-hidden rounded-2xl border border-white/10 bg-slate-900 md:aspect-[1.35]"><Image src={trackArtwork[track.slug] ?? "/images/de-launchpad-thumbnail.png"} alt="" fill sizes="(max-width: 768px) 100vw, 40vw" className="object-cover"/><div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 to-transparent"/></div>
           <div><p className="mb-3 text-[10px] font-semibold uppercase tracking-[.2em] text-lime-300">Learning track</p><h1 className="text-4xl font-semibold tracking-[-.05em] sm:text-6xl">{track.title}</h1><p className="mt-4 max-w-2xl text-sm leading-6 text-slate-400 sm:text-base">{track.description}</p></div>
         </div>
-        <div className="mx-auto mt-10 max-w-4xl"><div className="mb-5 flex items-center justify-between border-b border-white/[.08] pb-4"><h2 className="text-xl font-semibold tracking-tight">Your resources</h2><span className="text-xs text-slate-500">{resources?.length ?? 0} items</span></div><ResourceContent resources={resources ?? []} /></div>
+        <div className="mx-auto mt-10 max-w-4xl"><div className="mb-5 flex items-center justify-between border-b border-white/[.08] pb-4"><h2 className="text-xl font-semibold tracking-tight">Your resources</h2><span className="text-xs text-slate-500">{resources?.length ?? 0} items</span></div><ResourceContent resources={resources ?? []} userId={user.id} completedResourceIds={completedResourceIds} /></div>
       </section>
     </main>
   );
