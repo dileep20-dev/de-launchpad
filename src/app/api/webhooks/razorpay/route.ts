@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { sendAmplitudeServerEvent } from "@/lib/analytics-server";
 
 export const runtime = "nodejs";
 
@@ -100,12 +101,32 @@ export async function POST(request: NextRequest) {
     .from("profiles")
     .update({ has_paid: true })
     .eq("id", checkout.user_id)
-    .select("id")
+    .select("id, email")
     .maybeSingle();
 
   if (profileUpdateError || !updatedProfile) {
     // Return a retryable failure: Razorpay retries delivery, and the update is idempotent.
     return NextResponse.json({ error: "Could not unlock the paid profile." }, { status: 500 });
+  }
+
+  const paymentProperties = {
+    order_id: orderId,
+    razorpay_payment_id: paymentId,
+    amount_inr: 5_000,
+    currency: "INR",
+  };
+  const { error: analyticsError } = await admin.from("analytics_events").insert({
+    user_id: checkout.user_id,
+    event_name: "payment_succeeded",
+    properties: paymentProperties,
+  });
+
+  if (analyticsError && analyticsError.code !== "23505") {
+    // Keep retryable failures visible; duplicate payment events are handled idempotently.
+    return NextResponse.json({ error: "Could not record payment analytics." }, { status: 500 });
+  }
+  if (!analyticsError) {
+    void sendAmplitudeServerEvent("payment_succeeded", checkout.user_id, paymentProperties, updatedProfile.email);
   }
 
   return NextResponse.json({ received: true });

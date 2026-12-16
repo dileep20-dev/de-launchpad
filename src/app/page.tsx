@@ -1,6 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { EnrollButton } from "@/components/enroll-button";
+import { LandingViewTracker } from "@/components/landing-view-tracker";
+import { UserIdentifyTracker } from "@/components/user-identify-tracker";
+import { createClient } from "@/lib/supabase/server";
 
 const curriculum = [
   { number: "01", title: "Cloud foundations", topics: ["AWS", "Azure", "Cosmos DB"], description: "Get comfortable with the cloud platforms and services behind modern data systems.", image: "/images/track-azure-cosmos-db.png", alt: "Cloud databases and data engineering" },
@@ -15,9 +18,14 @@ const outcomes = [
   { number: "03", title: "Explore real opportunities", copy: "Get guidance geared toward students approaching their sixth semester and placement season." },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
   return (
     <main className="min-h-screen overflow-hidden bg-slate-950 text-slate-100 selection:bg-lime-300 selection:text-slate-950">
+      <LandingViewTracker />
+      {user?.email && <UserIdentifyTracker userId={user.id} email={user.email} name={user.user_metadata.full_name ?? ""} />}
       <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
         <Link href="/" aria-label="DE Launchpad home" className="flex items-center gap-3">
           <span className="grid size-10 place-items-center rounded-xl bg-lime-300 text-sm font-black tracking-tight text-slate-950">DE</span>

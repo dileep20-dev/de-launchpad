@@ -1,44 +1,98 @@
+import Image from "next/image";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { signOut } from "@/app/actions";
-import { createClient } from "@/lib/supabase/server";
+import { requirePaidStudent } from "@/lib/portal";
+import { UserIdentifyTracker } from "@/components/user-identify-tracker";
+import { MobileBottomNav } from "@/components/mobile-bottom-nav";
+import { PipelineVisual } from "@/components/pipeline-visual";
+
+const trackArtwork: Record<string, { image: string; tag: string }> = {
+  "aws-cloud": { image: "/images/de-launchpad-thumbnail.png", tag: "CLOUD PLATFORM" },
+  "azure-cosmos-db": { image: "/images/track-azure-cosmos-db.png", tag: "CLOUD DATA" },
+  "sql-scd": { image: "/images/track-data-pipelines.png", tag: "DATA MODELING" },
+  "python-pyspark": { image: "/images/track-python-pyspark.png", tag: "PROGRAMMING" },
+  "data-pipelines": { image: "/images/track-data-pipelines.png", tag: "CORE SKILL" },
+  "interview-prep": { image: "/images/track-interview-prep.png", tag: "CAREER READY" },
+};
 
 export default async function DashboardPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  const { supabase, profile, user } = await requirePaidStudent();
+  const { data: tracks, error } = await supabase
+    .from("tracks")
+    .select("id, slug, title, description, sort_order")
+    .order("sort_order", { ascending: true });
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name, has_paid")
-    .eq("id", user.id)
-    .maybeSingle();
-  const name = profile?.full_name ?? user.user_metadata?.full_name ?? "there";
+  if (error) throw new Error("Unable to load your curriculum right now.");
+
+  const [{ data: resources, error: resourcesError }, { data: completions, error: completionsError }] = await Promise.all([
+    supabase.from("resources").select("id, track_id"),
+    supabase.from("resource_completions").select("resource_id").eq("user_id", user.id),
+  ]);
+  if (resourcesError || completionsError) throw new Error("Unable to load your learning progress right now.");
+
+  const allResources = resources ?? [];
+  const completedResourceIds = new Set((completions ?? []).map((completion) => completion.resource_id));
+  const completionCounts = new Map<string, number>();
+  const resourceCounts = new Map<string, number>();
+  for (const resource of allResources) {
+    resourceCounts.set(resource.track_id, (resourceCounts.get(resource.track_id) ?? 0) + 1);
+    if (completedResourceIds.has(resource.id)) {
+      completionCounts.set(resource.track_id, (completionCounts.get(resource.track_id) ?? 0) + 1);
+    }
+  }
+  const completedCount = [...completionCounts.values()].reduce((total, count) => total + count, 0);
+  const overallProgress = allResources.length > 0 ? Math.round((completedCount / allResources.length) * 100) : 0;
+  const isAdmin = Boolean(user.email && process.env.ADMIN_EMAIL?.trim().toLowerCase() === user.email.trim().toLowerCase());
 
   return (
-    <main className="min-h-screen bg-[#f7f8f4]">
-      <header className="flex items-center justify-between border-b border-[#e2e7df] px-6 py-5 md:px-12">
-        <Link href="/" className="flex items-center gap-3 text-sm font-semibold tracking-wide"><span className="grid size-9 place-items-center rounded-full bg-[#d7f56b] text-[#17231e]">DE</span> LAUNCHPAD</Link>
-        <form action={signOut}><button className="text-sm text-[#66736a] transition hover:text-[#17231e]">Sign out ↗</button></form>
+    <main className="min-h-screen bg-slate-950 pb-24 text-slate-100 sm:pb-0">
+      {user.email && <UserIdentifyTracker userId={user.id} email={user.email} name={profile.full_name} />}
+      <header className="border-b border-white/[.08] px-5 py-5 sm:px-8 lg:px-12">
+        <div className="mx-auto flex max-w-7xl items-center justify-between">
+          <Link href="/" className="flex items-center gap-3 text-sm font-bold tracking-[.13em]"><span className="grid size-9 place-items-center rounded-xl bg-lime-300 text-slate-950">DE</span> LAUNCHPAD<span className="text-lime-300">.</span></Link>
+          <div className="flex items-center gap-5"><Link href="/dashboard" className="hidden text-sm text-slate-300 transition hover:text-lime-200 sm:block">My learning</Link><form action={signOut}><button className="text-sm text-slate-300 transition hover:text-white">Sign out ↗</button></form></div>
+        </div>
       </header>
-      <section className="mx-auto max-w-5xl px-6 py-14 md:py-20">
-        <p className="mb-4 text-[11px] font-semibold uppercase tracking-[.18em] text-[#64806a]">Your launchpad</p>
-        <h1 className="display-font text-5xl md:text-7xl">Good to have you,<br/><span className="italic text-[#67916e]">{name}.</span></h1>
-        <p className="mt-5 max-w-lg text-base leading-7 text-[#718078]">Your next step is waiting. Explore your learning tracks and keep the momentum going.</p>
-        {profile?.has_paid ? (
-          <div className="mt-10 rounded-3xl border border-[#dfe5dc] bg-white p-7 md:p-10">
-            <div className="mb-6 flex items-center gap-3"><span className="grid size-10 place-items-center rounded-full bg-[#edf5e8] text-[#42634a]">✓</span><div><h2 className="font-semibold">You’re all set</h2><p className="text-sm text-[#718078]">Your learning resources are unlocked.</p></div></div>
-            <p className="text-sm leading-6 text-[#718078]">Your available tracks and resources will appear here as they’re added.</p>
+      <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 md:py-16 lg:px-12">
+        <header className="relative isolate overflow-hidden rounded-[2rem] border border-sky-300/15 bg-slate-900/65 px-6 py-9 sm:px-10 sm:py-12">
+          <PipelineVisual className="inset-0" includeOptionalVideo />
+          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/55 to-slate-950/20" />
+          <div className="relative z-10">
+            <p className="mb-4 text-[10px] font-semibold uppercase tracking-[.2em] text-sky-300">Your student dashboard</p>
+            <h1 className="text-4xl font-semibold tracking-[-.05em] sm:text-6xl">Welcome back, <span className="text-sky-300">{profile.full_name || "learner"}.</span></h1>
+            <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">Choose a track and keep building your data engineering skills. Your enrollment is active and all curriculum resources are unlocked.</p>
           </div>
-        ) : (
-          <div className="mt-10 rounded-3xl border border-[#e2e7df] bg-white p-7 md:p-10">
-            <span className="mb-5 inline-flex rounded-full bg-[#f1f3eb] px-3 py-1 text-[10px] font-semibold tracking-[.12em] text-[#617363]">MEMBER ACCESS</span>
-            <h2 className="display-font text-3xl md:text-4xl">Your learning path starts here.</h2>
-            <p className="mt-3 max-w-lg text-sm leading-6 text-[#718078]">Browse the tracks and get ready to build practical data engineering skills. Members-only resources will be available once your access is active.</p>
-            <Link href="/#tracks" className="mt-7 inline-flex items-center gap-3 rounded-full bg-[#1d3328] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#2f704e]">Explore learning tracks <span>↗</span></Link>
+        </header>
+        <section id="progress" className="mt-8 scroll-mt-6 rounded-2xl border border-sky-300/20 bg-gradient-to-br from-sky-300/[.08] to-slate-900 p-5 sm:p-7">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div><p className="text-[10px] font-semibold uppercase tracking-[.18em] text-sky-300">Overall progress</p><p className="mt-2 text-2xl font-semibold tracking-tight text-white">{overallProgress}% <span className="text-base font-medium text-slate-400">completed</span></p></div>
+            <p className="text-sm text-slate-400">{completedCount} of {allResources.length} resources</p>
           </div>
-        )}
+          <div className="mt-5 h-2.5 overflow-hidden rounded-full bg-slate-950/80" role="progressbar" aria-label="Overall curriculum progress" aria-valuenow={overallProgress} aria-valuemin={0} aria-valuemax={100}>
+            <div className="h-full rounded-full bg-gradient-to-r from-[#1F6BFF] to-[#38BDF8] transition-[width]" style={{ width: `${overallProgress}%` }} />
+          </div>
+        </section>
+        <div id="tracks" className="scroll-mt-6" />
+        {tracks?.length ? <div className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {tracks.map((track, index) => {
+            const artwork = trackArtwork[track.slug] ?? { image: "/images/de-launchpad-thumbnail.png", tag: "LEARNING TRACK" };
+            const trackTotal = resourceCounts.get(track.id) ?? 0;
+            const trackCompleted = completionCounts.get(track.id) ?? 0;
+            const progress = trackTotal > 0 ? Math.round((trackCompleted / trackTotal) * 100) : 0;
+            return (
+              <Link key={track.id} href={`/dashboard/${track.slug}`} style={{ animationDelay: `${index * 80}ms` }} className="dashboard-card-enter group overflow-hidden rounded-2xl border border-white/[.09] bg-slate-900/70 shadow-[inset_0_1px_0_rgba(255,255,255,.04)] backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-sky-300/35 hover:shadow-[0_0_34px_rgba(56,189,248,.12)]">
+                <div className="relative aspect-[1.8] overflow-hidden bg-slate-800"><Image src={artwork.image} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw" className="object-cover transition duration-500 group-hover:scale-105"/><span className="absolute left-4 top-4 rounded-full border border-sky-200/20 bg-slate-950/75 px-3 py-1 text-[9px] font-semibold tracking-[.14em] text-sky-100 backdrop-blur">{artwork.tag}</span></div>
+                <div className="p-5"><div className="flex items-start justify-between gap-4"><div><h2 className="text-xl font-semibold tracking-[-.03em] text-white">{track.title}</h2><p className="mt-2 text-sm leading-5 text-slate-400">{track.description}</p></div><span className="grid size-9 shrink-0 place-items-center rounded-full border border-slate-700 text-sm text-sky-200 transition group-hover:border-sky-300/50">↗</span></div>
+                  <div className="mt-5 flex items-center justify-between text-xs"><span className="font-medium text-slate-300">% Completed</span><span className="tabular-nums text-sky-200">{progress}% <span className="text-slate-500">({trackCompleted}/{trackTotal})</span></span></div>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-950" role="progressbar" aria-label={`${track.title} completion`} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full bg-gradient-to-r from-[#1F6BFF] to-[#38BDF8] transition-[width]" style={{ width: `${progress}%` }} /></div>
+                  <p className="mt-4 text-xs font-medium text-slate-500">Open track <span className="text-sky-300">→</span></p>
+                </div>
+              </Link>
+            );
+          })}
+        </div> : <p className="mt-10 rounded-2xl border border-dashed border-slate-700 p-8 text-sm text-slate-400">Your curriculum is being prepared. Please check back soon.</p>}
       </section>
+      <MobileBottomNav isAdmin={isAdmin} />
     </main>
   );
 }

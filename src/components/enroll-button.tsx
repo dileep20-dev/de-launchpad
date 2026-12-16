@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { trackEvent } from "@/lib/analytics";
 
 const CHECKOUT_SCRIPT = "https://checkout.razorpay.com/v1/checkout.js";
 
@@ -12,7 +13,7 @@ type RazorpayOptions = {
   name: string;
   description: string;
   order_id: string;
-  prefill?: { name?: string; email?: string };
+  prefill?: { name?: string; email?: string; contact?: string };
   theme: { color: string };
   modal: { ondismiss: () => void };
   handler: () => void;
@@ -63,7 +64,8 @@ export function EnrollButton({ className = "" }: { className?: string }) {
       }
 
       const response = await fetch("/api/checkout/create-order", { method: "POST" });
-      const result = (await response.json()) as {
+      const text = await response.text();
+      const data = (text ? JSON.parse(text) : {}) as {
         error?: string;
         keyId?: string;
         orderId?: string;
@@ -71,6 +73,7 @@ export function EnrollButton({ className = "" }: { className?: string }) {
         currency?: string;
         name?: string;
         email?: string;
+        phone?: string | null;
       };
 
       if (response.status === 401) {
@@ -78,27 +81,32 @@ export function EnrollButton({ className = "" }: { className?: string }) {
         setNotice("Sign in or create an account before enrolling.");
         return;
       }
-      if (!response.ok || !result.keyId || !result.orderId || !result.amount || !result.currency) {
-        throw new Error(result.error ?? "We couldn't start checkout. Please try again.");
+      if (!response.ok || !data.keyId || !data.orderId || !data.amount || !data.currency) {
+        throw new Error(data.error ?? "We couldn't start checkout. Please try again.");
       }
 
       const Razorpay = window.Razorpay;
       if (!Razorpay) throw new Error("Razorpay Checkout could not be loaded. Please try again.");
 
       const checkout = new Razorpay({
-        key: result.keyId,
-        amount: result.amount,
-        currency: result.currency,
-        name: result.name ?? "DE Launchpad",
+        key: data.keyId,
+        amount: data.amount,
+        currency: data.currency,
+        name: data.name ?? "DE Launchpad",
         description: "DE Launchpad enrollment",
-        order_id: result.orderId,
-        prefill: { email: result.email },
+        order_id: data.orderId,
+        prefill: { email: data.email, contact: data.phone ?? undefined },
         theme: { color: "#a3e635" },
         modal: { ondismiss: () => setCheckoutOpen(false) },
         handler: () => {
           setCheckoutOpen(false);
           setNotice("Payment submitted. Your enrollment will unlock after Razorpay confirms it.");
         },
+      });
+      trackEvent("checkout_started", {
+        order_id: data.orderId,
+        amount_paise: data.amount,
+        currency: data.currency,
       });
       checkout.open();
       setCheckoutOpen(true);
