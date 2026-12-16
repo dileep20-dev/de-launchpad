@@ -9,12 +9,14 @@ import { isPassingQuizAttempt, orderTracksForLms } from "@/lib/lms";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const trackArtwork: Record<string, { image: string; tag: string }> = {
-  "aws-cloud": { image: "/images/de-launchpad-thumbnail.png", tag: "CLOUD PLATFORM" },
-  "azure-cosmos-db": { image: "/images/track-azure-cosmos-db.png", tag: "CLOUD DATA" },
-  "sql-scd": { image: "/images/track-data-pipelines.png", tag: "DATA MODELING" },
-  "python-pyspark": { image: "/images/track-python-pyspark.png", tag: "PROGRAMMING" },
-  "data-pipelines": { image: "/images/track-data-pipelines.png", tag: "CORE SKILL" },
-  "interview-prep": { image: "/images/track-interview-prep.png", tag: "CAREER READY" },
+  "sql-data-modeling": { image: "/images/track-data-pipelines.png", tag: "DATA MODELING" },
+  "python-data-engineering": { image: "/images/track-python-pyspark.png", tag: "PROGRAMMING" },
+  "pyspark-distributed": { image: "/images/track-python-pyspark.png", tag: "DISTRIBUTED COMPUTE" },
+  "aws-cloud-de": { image: "/images/de-launchpad-thumbnail.png", tag: "AWS CLOUD" },
+  "azure-cosmos-db": { image: "/images/track-azure-cosmos-db.png", tag: "AZURE CLOUD" },
+  "databricks-delta-lake": { image: "/images/track-data-pipelines.png", tag: "LAKEHOUSE" },
+  "big-data-cicd": { image: "/images/track-data-pipelines.png", tag: "DATA PIPELINES" },
+  "interview-prep-system-design": { image: "/images/track-interview-prep.png", tag: "CAREER READY" },
 };
 
 export default async function DashboardPage() {
