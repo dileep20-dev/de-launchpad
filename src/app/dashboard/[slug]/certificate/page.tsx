@@ -37,7 +37,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ sl
         <Link href={`/dashboard/${track.slug}`} className="text-sm text-sky-200 hover:text-white">← Back to {track.title}</Link>
         <PrintButton />
       </div>
-      <article className="certificate-sheet mx-auto grid min-h-[680px] max-w-5xl place-items-center border border-amber-300/50 bg-[radial-gradient(ellipse_at_top,rgba(31,107,255,.2),transparent_48%),linear-gradient(145deg,#0f172a,#111d36_55%,#0f172a)] p-7 text-center shadow-[0_0_80px_rgba(31,107,255,.12)] sm:min-h-[720px] sm:p-14">
+      <article className="certificate-sheet certificate-shimmer mx-auto grid min-h-[680px] max-w-5xl place-items-center border border-amber-300/50 bg-[radial-gradient(ellipse_at_top,rgba(31,107,255,.2),transparent_48%),linear-gradient(145deg,#0f172a,#111d36_55%,#0f172a)] p-7 text-center shadow-[0_0_80px_rgba(31,107,255,.12)] sm:min-h-[720px] sm:p-14">
         <div className="w-full border border-amber-300/25 px-6 py-12 sm:px-12 sm:py-16">
           <p className="text-xs font-semibold uppercase tracking-[.28em] text-sky-300">DE Launchpad</p>
           <div className="mx-auto my-6 h-px max-w-xs bg-gradient-to-r from-transparent via-amber-300/70 to-transparent" />

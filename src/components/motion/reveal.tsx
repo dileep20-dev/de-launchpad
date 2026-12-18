@@ -38,11 +38,13 @@ export function Reveal({
   duration = 0.65,
   delay = 0,
   distance = 24,
+  className = "",
   ...props
 }: RevealProps) {
   return (
     <motion.div
       {...props}
+      className={`motion-reveal ${className}`}
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, amount: 0.15 }}
@@ -85,11 +87,13 @@ export function StaggerItem({
   variant = "up",
   duration = 0.55,
   distance = 20,
+  className = "",
   ...props
 }: StaggerItemProps) {
   return (
     <motion.div
       {...props}
+      className={`motion-stagger-item ${className}`}
       variants={getVariants(variant, distance, duration, 0)}
     />
   );

@@ -10,6 +10,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <main className="min-h-screen bg-[#0F172A] text-white lg:grid lg:grid-cols-[1.05fr_.95fr]">
       <section className="relative isolate flex min-h-[340px] flex-col justify-between overflow-hidden border-b border-white/[.08] px-6 py-7 sm:px-10 lg:min-h-screen lg:border-b-0 lg:border-r lg:px-14 lg:py-12">
         <PipelineVisual className="inset-0" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <span className="auth-data-node floating-glow-orb absolute left-[18%] top-[38%] size-3" />
+          <span className="auth-data-node auth-data-node-square floating-glow-orb absolute left-[68%] top-[28%] size-2" style={{ animationDelay: "-2s" }} />
+          <span className="auth-data-node floating-glow-orb absolute left-[76%] top-[69%] size-2.5" style={{ animationDelay: "-4s" }} />
+          <span className="auth-data-node auth-data-node-square floating-glow-orb absolute left-[34%] top-[78%] size-2" style={{ animationDelay: "-6s" }} />
+        </div>
         <div className="absolute inset-0 bg-gradient-to-br from-slate-950/15 via-transparent to-[#0F172A]/60" />
         <Link href="/" className="relative z-10 inline-flex items-center gap-3 text-xs font-bold tracking-[.18em] text-white">
           <span className="grid size-10 place-items-center rounded-xl bg-[#1F6BFF] text-sm tracking-normal shadow-lg shadow-blue-950/50">DE</span>

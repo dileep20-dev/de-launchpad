@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import confetti from "canvas-confetti";
+import { motion } from "framer-motion";
 import { trackEvent } from "@/lib/analytics";
 
 type QuizQuestion = { id: string; question: string; options: string[] };
@@ -40,6 +42,16 @@ export function TrackQuiz({ trackSlug, questions }: { trackSlug: string; questio
         passed: payload.passed,
         certificateCode: payload.certificateCode ?? null,
       });
+      if (payload.passed && payload.total > 0 && payload.score / payload.total >= 0.7) {
+        confetti({
+          particleCount: 110,
+          spread: 78,
+          startVelocity: 34,
+          origin: { y: 0.68 },
+          colors: ["#1F6BFF", "#38BDF8", "#F5C451"],
+          disableForReducedMotion: true,
+        });
+      }
       trackEvent(payload.passed ? "track_quiz_passed" : "track_quiz_failed", {
         track_slug: trackSlug,
         score: payload.score,
@@ -55,11 +67,11 @@ export function TrackQuiz({ trackSlug, questions }: { trackSlug: string; questio
 
   if (result) {
     return (
-      <div className={`mt-6 rounded-2xl border p-5 ${result.passed ? "border-emerald-300/25 bg-emerald-300/[.07]" : "border-amber-300/20 bg-amber-300/[.06]"}`}>
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 280, damping: 28 }} className={`mt-6 rounded-2xl border p-5 ${result.passed ? "border-emerald-300/25 bg-emerald-300/[.07]" : "border-amber-300/20 bg-amber-300/[.06]"}`}>
         <p className="text-lg font-semibold text-white">{result.passed ? "Assessment passed" : "Keep learning and try again"}</p>
         <p className="mt-2 text-sm text-slate-300">Score: {result.score}/{result.total} ({Math.round((result.score / result.total) * 100)}%). {result.passed ? "The next track is now unlocked." : "You need at least 70% to pass."}</p>
         {result.passed && <Link href={`/dashboard/${trackSlug}/certificate`} className="mt-4 inline-flex rounded-full bg-sky-300 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-sky-200">View &amp; Download Certificate</Link>}
-      </div>
+      </motion.div>
     );
   }
 

@@ -1,6 +1,7 @@
 "use client";
 
-import { isValidElement, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { isValidElement, useId, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import { ResourceClickTracker } from "@/components/resource-click-tracker";
 import { ResourceCompletionButton } from "@/components/resource-completion-button";
@@ -76,6 +77,45 @@ function splitQuestionAnswers(content: string) {
   return matches.map((match) => ({ question: match[1].trim(), answer: match[2].trim() }));
 }
 
+function InterviewQuestion({ question, answer }: { question: string; answer: string }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const questionId = useId();
+  const answerId = useId();
+  const shouldReduceMotion = useReducedMotion();
+
+  return (
+    <div className="border-b border-white/[.07] py-4 last:border-b-0 last:pb-0">
+      <button
+        id={questionId}
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={answerId}
+        onClick={() => setIsOpen((open) => !open)}
+        className="flex w-full items-start justify-between gap-4 text-left text-sm font-medium text-slate-100"
+      >
+        {question}
+        <motion.span animate={{ rotate: isOpen ? 45 : 0 }} aria-hidden="true" className="shrink-0 text-lime-300">＋</motion.span>
+      </button>
+      <AnimatePresence initial={false}>
+        {isOpen && (
+          <motion.div
+            id={answerId}
+            role="region"
+            aria-labelledby={questionId}
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={shouldReduceMotion ? { duration: 0.01 } : { type: "spring", stiffness: 280, damping: 30 }}
+            className="overflow-hidden"
+          >
+            <div className="pt-3"><Markdown content={answer} /></div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 function ResourceCard({ resource, userId, completed }: { resource: Resource; userId: string; completed: boolean }) {
   const completionButton = <ResourceCompletionButton resourceId={resource.id} resourceTitle={resource.title} userId={userId} completed={completed} />;
   if (resource.resource_type === "youtube") {
@@ -95,7 +135,7 @@ function ResourceCard({ resource, userId, completed }: { resource: Resource; use
       <ResourceClickTracker resourceId={resource.id} title={resource.title} resourceType={resource.resource_type}><article className="rounded-2xl border border-white/[.08] bg-slate-900 p-5 sm:p-6">
         <p className="mb-4 text-[10px] font-semibold uppercase tracking-[.15em] text-lime-300">Interview prep</p>
         <h3 className="mb-4 text-lg font-semibold text-white">{resource.title}</h3>
-        {pairs.length > 0 ? <div className="divide-y divide-white/[.07]">{pairs.map((pair, index) => <details key={`${pair.question}-${index}`} className="group py-4 first:pt-0 last:pb-0"><summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-sm font-medium text-slate-100 marker:hidden [&::-webkit-details-marker]:hidden">{pair.question}<span className="shrink-0 text-lime-300 transition group-open:rotate-45">＋</span></summary><div className="pt-3"><Markdown content={pair.answer} /></div></details>)}</div> : <Markdown content={resource.content_markdown ?? ""} />}{completionButton}
+        {pairs.length > 0 ? <div>{pairs.map((pair, index) => <InterviewQuestion key={`${pair.question}-${index}`} question={pair.question} answer={pair.answer} />)}</div> : <Markdown content={resource.content_markdown ?? ""} />}{completionButton}
       </article></ResourceClickTracker>
     );
   }
@@ -128,17 +168,18 @@ function YouTubePreview({ videoId, embedUrl, title }: { videoId: string; embedUr
   );
 }
 
-type ResourceFilter = Resource["resource_type"];
+type ResourceFilter = Resource["resource_type"] | "all";
 
 const filters: { value: ResourceFilter; label: string }[] = [
-  { value: "note", label: "A–Z Notes" },
+  { value: "all", label: "All" },
+  { value: "note", label: "Notes" },
   { value: "youtube", label: "Videos" },
-  { value: "interview_qa", label: "Interview Prep" },
+  { value: "interview_qa", label: "Interview Q&A" },
 ];
 
 export function ResourceContent({ resources, userId, completedResourceIds }: { resources: Resource[]; userId: string; completedResourceIds: Set<string> }) {
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<ResourceFilter>("note");
+  const [filter, setFilter] = useState<ResourceFilter>("all");
   const [activeModule, setActiveModule] = useState(1);
 
   if (resources.length === 0) {
@@ -148,7 +189,7 @@ export function ResourceContent({ resources, userId, completedResourceIds }: { r
   const normalizedSearch = search.trim().toLowerCase();
   const moduleResources = resources.filter((resource) => resource.module_number === activeModule);
   const filteredResources = moduleResources.filter((resource) => {
-    const matchesType = resource.resource_type === filter;
+    const matchesType = filter === "all" || resource.resource_type === filter;
     const searchableText = `${resource.title} ${resource.content_markdown ?? ""}`.toLowerCase();
     return matchesType && (!normalizedSearch || searchableText.includes(normalizedSearch));
   });
@@ -180,7 +221,10 @@ export function ResourceContent({ resources, userId, completedResourceIds }: { r
           <input value={search} onChange={(event) => setSearch(event.target.value)} type="search" placeholder="Search resources…" className="w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none placeholder:text-slate-500 focus:border-lime-300/50" />
         </label>
         <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter resources by type">
-          {filters.map((item) => <button key={item.value} type="button" aria-pressed={filter === item.value} onClick={() => setFilter(item.value)} className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-medium transition ${filter === item.value ? "border-lime-300/40 bg-lime-300/10 text-lime-200" : "border-white/10 text-slate-400 hover:text-white"}`}>{item.label}</button>)}
+          {filters.map((item) => <button key={item.value} type="button" aria-pressed={filter === item.value} onClick={() => setFilter(item.value)} className={`relative shrink-0 overflow-hidden rounded-full border px-3.5 py-2 text-xs font-medium transition ${filter === item.value ? "border-lime-300/40 text-lime-200" : "border-white/10 text-slate-400 hover:text-white"}`}>
+            {filter === item.value && <motion.span layoutId="resource-filter-indicator" transition={{ type: "spring", stiffness: 360, damping: 32 }} className="absolute inset-0 rounded-full bg-lime-300/10" />}
+            <span className="relative z-10">{item.label}</span>
+          </button>)}
         </div>
       </div>
       <div>

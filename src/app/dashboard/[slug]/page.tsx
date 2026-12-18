@@ -9,6 +9,8 @@ import { TrackQuiz } from "@/components/track-quiz";
 import { getPreviousTrack, isPassingQuizAttempt, orderTracksForLms, TRACK_MODULES } from "@/lib/lms";
 import { requirePaidStudent } from "@/lib/portal";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { AnimatedProgressBar } from "@/components/motion/animated-progress-bar";
+import { Reveal } from "@/components/motion/reveal";
 
 const trackArtwork: Record<string, string> = {
   "aws-cloud": "/images/de-launchpad-thumbnail.png",
@@ -96,6 +98,10 @@ export default async function TrackPage({ params }: { params: Promise<{ slug: st
     const completed = moduleResources.filter((resource) => completedResourceIds.has(resource.id)).length;
     return { ...module, total: moduleResources.length, completed };
   });
+  const completedTrackResourceCount = trackResources.filter((resource) => completedResourceIds.has(resource.id)).length;
+  const trackProgress = trackResources.length > 0
+    ? Math.round((completedTrackResourceCount / trackResources.length) * 100)
+    : 0;
   const allModulesComplete = moduleProgress.every((module) => module.total > 0 && module.completed === module.total);
 
   const { data: passedAttempt, error: attemptError } = await supabase
@@ -138,24 +144,34 @@ export default async function TrackPage({ params }: { params: Promise<{ slug: st
         </div>
       </header>
       <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8 md:py-14 lg:px-12">
-        <header className="relative isolate overflow-hidden rounded-[2rem] border border-sky-300/15 bg-slate-900/65 p-5 sm:p-8">
-          <PipelineVisual className="inset-0" includeOptionalVideo />
-          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/65 to-slate-950/25" />
-          <div className="relative z-10 grid gap-7 md:grid-cols-[.8fr_1.2fr] md:items-center">
-            <div className="relative aspect-[1.7] overflow-hidden rounded-2xl border border-sky-200/15 bg-slate-900/70 shadow-[0_0_30px_rgba(31,107,255,.1)] md:aspect-[1.35]"><Image src={artwork} alt="" fill sizes="(max-width: 768px) 100vw, 40vw" className="object-cover"/><div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 to-transparent"/></div>
-            <div><p className="mb-3 text-[10px] font-semibold uppercase tracking-[.2em] text-sky-300">Learning track · 5 modules</p><h1 className="text-4xl font-semibold tracking-[-.05em] text-white sm:text-6xl">{track.title}</h1><p className="mt-4 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">{track.description}</p></div>
-          </div>
-        </header>
+        <Reveal>
+          <header className="relative isolate overflow-hidden rounded-[2rem] border border-sky-300/15 bg-slate-900/65 p-5 sm:p-8">
+            <PipelineVisual className="inset-0" includeOptionalVideo />
+            <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/65 to-slate-950/25" />
+            <div className="relative z-10 grid gap-7 md:grid-cols-[.8fr_1.2fr] md:items-center">
+              <div className="relative aspect-[1.7] overflow-hidden rounded-2xl border border-sky-200/15 bg-slate-900/70 shadow-[0_0_30px_rgba(31,107,255,.1)] md:aspect-[1.35]"><Image src={artwork} alt="" fill sizes="(max-width: 768px) 100vw, 40vw" className="object-cover"/><div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 to-transparent"/></div>
+              <div><p className="mb-3 text-[10px] font-semibold uppercase tracking-[.2em] text-sky-300">Learning track · 5 modules</p><h1 className="text-4xl font-semibold tracking-[-.05em] text-white sm:text-6xl">{track.title}</h1><p className="mt-4 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">{track.description}</p></div>
+            </div>
+          </header>
+        </Reveal>
 
+        <Reveal delay={0.08}>
         <section className="mt-7 rounded-2xl border border-sky-300/20 bg-gradient-to-br from-sky-300/[.08] to-slate-900 p-5 sm:p-7">
           <p className="text-[10px] font-semibold uppercase tracking-[.18em] text-sky-300">Track overview</p>
           <p className="mt-3 max-w-4xl text-sm leading-7 text-slate-300">{overview}</p>
+          <div className="mt-5 max-w-2xl">
+            <div className="flex items-center justify-between gap-4 text-xs"><span className="font-medium text-slate-300">Track completion</span><span className="tabular-nums text-sky-200">{trackProgress}% <span className="text-slate-500">({completedTrackResourceCount}/{trackResources.length} resources)</span></span></div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-950/80" role="progressbar" aria-label={`${track.title} completion`} aria-valuenow={trackProgress} aria-valuemin={0} aria-valuemax={100}>
+              <AnimatedProgressBar value={trackProgress} className="h-full rounded-full bg-gradient-to-r from-[#1F6BFF] to-[#38BDF8]" />
+            </div>
+          </div>
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-white/[.06] bg-slate-950/40 p-4"><p className="text-xs font-semibold text-white">Data Engineering</p><p className="mt-1 text-xs leading-5 text-slate-400">Build reliable systems that ingest, transform, and deliver data.</p></div>
             <div className="rounded-xl border border-white/[.06] bg-slate-950/40 p-4"><p className="text-xs font-semibold text-white">Data Analytics</p><p className="mt-1 text-xs leading-5 text-slate-400">Prepare consistent datasets for analysis, trends, and reporting.</p></div>
             <div className="rounded-xl border border-white/[.06] bg-slate-950/40 p-4"><p className="text-xs font-semibold text-white">Business Analytics</p><p className="mt-1 text-xs leading-5 text-slate-400">Connect trusted metrics to operational and strategic decisions.</p></div>
           </div>
         </section>
+        </Reveal>
 
         <div className="mx-auto mt-10 max-w-4xl">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-white/[.08] pb-4">
@@ -176,7 +192,10 @@ export default async function TrackPage({ params }: { params: Promise<{ slug: st
                 <h2 className="text-xl font-semibold text-white">Assessment unlocks after Module 1–5</h2>
                 <p className="mt-2 text-sm text-slate-400">Complete each resource to unlock the 10-question assessment. All five modules need at least one resource.</p>
                 <div className="mt-4 grid gap-2 sm:grid-cols-5">
-                  {moduleProgress.map((module) => <p key={module.number} className="rounded-xl border border-white/[.06] bg-slate-950/50 p-3 text-xs text-slate-300">Module {module.number}<span className="mt-1 block text-slate-500">{module.completed}/{module.total} complete</span></p>)}
+                  {moduleProgress.map((module) => {
+                    const modulePercent = module.total > 0 ? Math.round((module.completed / module.total) * 100) : 0;
+                    return <div key={module.number} className="rounded-xl border border-white/[.06] bg-slate-950/50 p-3 text-xs text-slate-300">Module {module.number}<span className="mt-1 block text-slate-500">{module.completed}/{module.total} complete</span><div className="mt-2 h-1 overflow-hidden rounded-full bg-slate-900" role="progressbar" aria-label={`Module ${module.number} completion`} aria-valuenow={modulePercent} aria-valuemin={0} aria-valuemax={100}><AnimatedProgressBar value={modulePercent} className="h-full rounded-full bg-gradient-to-r from-[#1F6BFF] to-[#38BDF8]" /></div></div>;
+                  })}
                 </div>
               </div>
             ) : quizQuestions.length === 10 ? (
