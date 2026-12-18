@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { ChatAssistant } from "@/components/chat-assistant";
+import { SmoothScrollProvider } from "@/components/motion/smooth-scroll-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -25,8 +26,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body suppressHydrationWarning>
-        {children}
-        <ChatAssistant />
+        <SmoothScrollProvider>
+          {children}
+          <ChatAssistant />
+        </SmoothScrollProvider>
       </body>
     </html>
   );

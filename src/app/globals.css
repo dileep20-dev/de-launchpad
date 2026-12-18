@@ -33,6 +33,21 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: Aria
 .architecture-particle-first { animation: architecture-particle-first 3.4s linear infinite; }
 .architecture-particle-second { animation: architecture-particle-second 3.4s linear infinite; }
 .architecture-step { animation: architecture-scene-enter .35s ease both; }
+.motion-shimmer { position: relative; isolation: isolate; overflow: hidden; }
+.motion-shimmer::after { position: absolute; z-index: 0; inset: -1px; content: ""; pointer-events: none; background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,.28) 48%, transparent 68%); transform: translateX(-140%); animation: motion-shimmer 4.5s ease-in-out infinite; }
+.motion-shimmer > * { position: relative; z-index: 1; }
+.data-beam-border { position: relative; isolation: isolate; }
+.data-beam-border::before { position: absolute; z-index: 0; inset: -1px; border-radius: inherit; padding: 1px; content: ""; background: linear-gradient(120deg, transparent 12%, rgba(56,189,248,.12) 34%, #1f6bff 50%, #38bdf8 58%, transparent 82%); background-size: 220% 220%; animation: data-beam-flow 7s linear infinite; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; pointer-events: none; }
+.data-beam-border > * { position: relative; z-index: 1; }
+.floating-glow-orb { animation: floating-glow 8s ease-in-out infinite; }
+.spotlight-card { position: relative; isolation: isolate; border-radius: 1rem; padding: 1px; background: radial-gradient(360px circle at 50% 50%, rgba(56,189,248,.75), rgba(31,107,255,.26) 35%, transparent 70%), rgba(148,163,184,.16); transition: filter .25s ease; }
+.spotlight-card:hover { filter: drop-shadow(0 0 22px rgba(31,107,255,.14)); }
+.spotlight-card__content { min-height: 100%; border-radius: calc(1rem - 1px); background: radial-gradient(300px circle at 50% 50%, rgba(31,107,255,.1), transparent 70%), rgba(15,23,42,.94); backdrop-filter: blur(16px); }
+.aurora-background { position: relative; isolation: isolate; overflow: hidden; background: #0f172a; }
+.aurora-background__mesh,
+.aurora-background__dots { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+.aurora-background__mesh { opacity: .8; background: radial-gradient(ellipse at 18% 22%, rgba(31,107,255,.28), transparent 42%), radial-gradient(ellipse at 82% 18%, rgba(56,189,248,.2), transparent 38%), radial-gradient(ellipse at 52% 92%, rgba(31,107,255,.17), transparent 45%); animation: aurora-drift 18s ease-in-out infinite alternate; }
+.aurora-background__dots { opacity: .16; background-image: radial-gradient(rgba(148,213,255,.55) .7px, transparent .7px); background-size: 24px 24px; mask-image: linear-gradient(to bottom, #000, transparent 90%); animation: aurora-dots 28s linear infinite; }
 @keyframes pipeline-dash { to { stroke-dashoffset: -260; } }
 @keyframes pipeline-pulse { 0%, 100% { opacity: .68; transform: scale(.88); } 50% { opacity: 1; transform: scale(1.14); } }
 @keyframes dashboard-card-enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
@@ -40,10 +55,20 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: Aria
 @keyframes architecture-flow { to { stroke-dashoffset: -20; } }
 @keyframes architecture-particle-first { 0%, 12% { opacity: 0; transform: translateX(0); } 20%, 76% { opacity: 1; } 90%, 100% { opacity: 0; transform: translateX(36px); } }
 @keyframes architecture-particle-second { 0%, 38% { opacity: 0; transform: translateX(0); } 46%, 88% { opacity: 1; } 100% { opacity: 0; transform: translateX(36px); } }
+@keyframes motion-shimmer { 0%, 65% { transform: translateX(-140%); } 88%, 100% { transform: translateX(140%); } }
+@keyframes data-beam-flow { to { background-position: 220% 0; } }
+@keyframes floating-glow { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(0, -16px, 0) scale(1.04); } }
+@keyframes aurora-drift { from { transform: scale(1) translate3d(-1%, 0, 0); } to { transform: scale(1.12) translate3d(1%, -1%, 0); } }
+@keyframes aurora-dots { to { background-position: 24px 24px; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
   .architecture-particle { display: none; }
+  .motion-shimmer::after { display: none; }
+  .data-beam-border::before,
+  .floating-glow-orb,
+  .aurora-background__mesh,
+  .aurora-background__dots { animation: none !important; }
 }
 
 @media print {
