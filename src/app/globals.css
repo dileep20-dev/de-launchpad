@@ -25,14 +25,12 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: Aria
 .pipeline-cloud-detail { stroke: rgba(56, 189, 248, .8); stroke-width: 2; stroke-linecap: round; }
 .pipeline-node { transform-box: fill-box; transform-origin: center; animation: pipeline-pulse 3.8s ease-in-out infinite; }
 .pipeline-node-delayed { animation-delay: -1.9s; }
-.dashboard-card-enter { opacity: 0; animation: dashboard-card-enter .7s cubic-bezier(.2,.75,.25,1) forwards; }
-.architecture-scene { animation: architecture-scene-enter .65s cubic-bezier(.2,.75,.25,1) both; }
 .architecture-flow { stroke-dasharray: 4 6; animation: architecture-flow 2.8s linear infinite; }
+.architecture-beam-packet { filter: drop-shadow(0 0 5px #38bdf8); }
 .architecture-node-dot { transform-box: fill-box; transform-origin: center; animation: pipeline-pulse 2.4s ease-in-out infinite; }
 .architecture-particle { opacity: 0; }
 .architecture-particle-first { animation: architecture-particle-first 3.4s linear infinite; }
 .architecture-particle-second { animation: architecture-particle-second 3.4s linear infinite; }
-.architecture-step { animation: architecture-scene-enter .35s ease both; }
 .motion-shimmer { position: relative; isolation: isolate; overflow: hidden; }
 .motion-shimmer::after { position: absolute; z-index: 0; inset: -1px; content: ""; pointer-events: none; background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,.28) 48%, transparent 68%); transform: translateX(-140%); animation: motion-shimmer 4.5s ease-in-out infinite; }
 .motion-shimmer > * { position: relative; z-index: 1; }
@@ -48,10 +46,13 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: Aria
 .aurora-background__dots { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
 .aurora-background__mesh { opacity: .8; background: radial-gradient(ellipse at 18% 22%, rgba(31,107,255,.28), transparent 42%), radial-gradient(ellipse at 82% 18%, rgba(56,189,248,.2), transparent 38%), radial-gradient(ellipse at 52% 92%, rgba(31,107,255,.17), transparent 45%); animation: aurora-drift 18s ease-in-out infinite alternate; }
 .aurora-background__dots { opacity: .16; background-image: radial-gradient(rgba(148,213,255,.55) .7px, transparent .7px); background-size: 24px 24px; mask-image: linear-gradient(to bottom, #000, transparent 90%); animation: aurora-dots 28s linear infinite; }
+.auth-data-node { border: 1px solid rgba(125,211,252,.6); border-radius: 9999px; background: radial-gradient(circle, rgba(56,189,248,.8), rgba(31,107,255,.22) 70%); box-shadow: 0 0 22px rgba(56,189,248,.35); }
+.auth-data-node-square { border-radius: 3px; }
+.certificate-shimmer { position: relative; isolation: isolate; overflow: hidden; }
+.certificate-shimmer::after { position: absolute; z-index: 0; inset: -100% -50%; content: ""; pointer-events: none; background: linear-gradient(110deg, transparent 42%, rgba(255,255,255,.1) 49%, rgba(245,196,81,.16) 51%, transparent 58%); transform: translateX(-100%); animation: certificate-shimmer 1.8s ease-out .15s both; }
+.certificate-shimmer > * { position: relative; z-index: 1; }
 @keyframes pipeline-dash { to { stroke-dashoffset: -260; } }
 @keyframes pipeline-pulse { 0%, 100% { opacity: .68; transform: scale(.88); } 50% { opacity: 1; transform: scale(1.14); } }
-@keyframes dashboard-card-enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes architecture-scene-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes architecture-flow { to { stroke-dashoffset: -20; } }
 @keyframes architecture-particle-first { 0%, 12% { opacity: 0; transform: translateX(0); } 20%, 76% { opacity: 1; } 90%, 100% { opacity: 0; transform: translateX(36px); } }
 @keyframes architecture-particle-second { 0%, 38% { opacity: 0; transform: translateX(0); } 46%, 88% { opacity: 1; } 100% { opacity: 0; transform: translateX(36px); } }
@@ -60,15 +61,20 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: Aria
 @keyframes floating-glow { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(0, -16px, 0) scale(1.04); } }
 @keyframes aurora-drift { from { transform: scale(1) translate3d(-1%, 0, 0); } to { transform: scale(1.12) translate3d(1%, -1%, 0); } }
 @keyframes aurora-dots { to { background-position: 24px 24px; } }
+@keyframes certificate-shimmer { 0% { opacity: 0; transform: translateX(-100%); } 14% { opacity: 1; } 100% { opacity: 0; transform: translateX(100%); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
   .architecture-particle { display: none; }
   .motion-shimmer::after { display: none; }
+  .architecture-beam-packet { display: none; }
   .data-beam-border::before,
   .floating-glow-orb,
   .aurora-background__mesh,
   .aurora-background__dots { animation: none !important; }
+  .motion-reveal,
+  .motion-stagger-item { opacity: 1 !important; transform: none !important; filter: none !important; }
+  .certificate-shimmer::after { display: none; }
 }
 
 @media print {
@@ -85,6 +91,9 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: Aria
   .print-document blockquote { color: #374151 !important; }
   .print-document pre,
   .print-document code { background: #f3f4f6 !important; color: #111827 !important; }
+  .certificate-shimmer { overflow: visible !important; }
+  .certificate-shimmer::after { display: none !important; }
+  .certificate-shimmer > * { position: static; z-index: auto; }
   .print-module + .print-module { break-before: page; }
   .print-resource { break-inside: avoid; }
   .certificate-sheet {

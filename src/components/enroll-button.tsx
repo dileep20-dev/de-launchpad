@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { trackEvent } from "@/lib/analytics";
+import { MagneticButton } from "@/components/motion/magnetic-button";
 
 const CHECKOUT_SCRIPT = "https://checkout.razorpay.com/v1/checkout.js";
 
@@ -120,14 +121,14 @@ export function EnrollButton({ className = "" }: { className?: string }) {
 
   return (
     <div className="flex flex-col items-start gap-3">
-      <button
+      <MagneticButton
         type="button"
         onClick={beginCheckout}
         disabled={pending || checkoutOpen}
         className={className}
       >
         {pending ? "Opening secure checkout…" : checkoutOpen ? "Checkout is open…" : "Enroll for ₹5,000"}
-      </button>
+      </MagneticButton>
       {(notice || needsLogin) && (
         <p aria-live="polite" className="max-w-sm text-sm leading-5 text-slate-300">
           {needsLogin ? <>{notice} <Link href="/login?mode=signup" className="font-semibold text-lime-300 underline underline-offset-4">Continue to sign in</Link></> : notice}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { trackEvent } from "@/lib/analytics";
 import { createClient } from "@/lib/supabase/client";
 
@@ -41,15 +42,16 @@ export function ResourceCompletionButton({
 
   return (
     <div className="mt-5 border-t border-white/[.07] pt-4">
-      <button
+      <motion.button
         type="button"
         aria-pressed={completed}
         disabled={pending}
         onClick={toggleCompletion}
+        whileTap={{ scale: 0.96 }}
         className="rounded-full border border-lime-300/30 px-4 py-2 text-xs font-medium text-lime-200 transition hover:bg-lime-300/10 disabled:cursor-wait disabled:opacity-60"
       >
         {pending ? "Saving…" : completed ? "Completed · click to undo" : "Mark as completed"}
-      </button>
+      </motion.button>
       {errorMessage && <p role="alert" className="mt-2 text-xs text-rose-300">{errorMessage}</p>}
     </div>
   );

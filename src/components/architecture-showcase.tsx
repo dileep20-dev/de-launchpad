@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 
 const architectures = [
   {
@@ -72,6 +73,14 @@ function ArchitectureDiagram({ index }: { index: number }) {
       <text x="26" y="44" fill="#64748B" fontSize="10" letterSpacing="2.2">{architecture.category}</text>
       <path className="architecture-flow" d="M151 154H180" fill="none" stroke="#64748B" strokeWidth="1.5" markerEnd={`url(#${arrowId})`} />
       <path className="architecture-flow" d="M314 154H343" fill="none" stroke="#64748B" strokeWidth="1.5" markerEnd={`url(#${arrowId})`} />
+      <circle className="architecture-beam-packet" cx="0" cy="0" r="3" fill="#38BDF8">
+        <animateMotion path="M151 154H180" dur="1.8s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;0" dur="1.8s" repeatCount="indefinite" />
+      </circle>
+      <circle className="architecture-beam-packet" cx="0" cy="0" r="3" fill="#38BDF8">
+        <animateMotion path="M314 154H343" dur="1.8s" begin="0.8s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;0" dur="1.8s" begin="0.8s" repeatCount="indefinite" />
+      </circle>
       <DiagramNode x={24} title={architecture.nodes[0]} detail={index === 0 ? "OBJECT STORAGE" : index === 1 ? "EVENT BROKER" : index === 2 ? "RAW · APPEND-ONLY" : "RAW SOURCE DATA"} accent={colors[0]} />
       <DiagramNode x={187} title={architecture.nodes[1]} detail={index === 0 ? "DISTRIBUTED ETL" : index === 1 ? "LOW-LATENCY COMPUTE" : index === 2 ? "CLEAN · VALIDATED" : "EFFECTIVE-DATED"} accent={colors[1]} />
       <DiagramNode x={350} title={architecture.nodes[2]} detail={index === 0 ? "CLOUD WAREHOUSE" : index === 1 ? "SERVING LAYER" : index === 2 ? "CURATED · DELTA" : "ANALYTICS"} accent={colors[2]} />
@@ -105,7 +114,6 @@ export function ArchitectureShowcase() {
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (previewOpen && !dialog.open) dialog.showModal();
-    if (!previewOpen && dialog.open) dialog.close();
   }, [previewOpen]);
 
   useEffect(() => {
@@ -122,48 +130,79 @@ export function ArchitectureShowcase() {
     <>
       <section aria-label="Animated data architecture showcase" className="relative w-full overflow-hidden rounded-[2rem] border border-white/10 bg-slate-900/80 shadow-2xl shadow-black/30">
         <div className="absolute -right-20 -top-20 size-64 rounded-full bg-sky-400/[.08] blur-[80px]" />
-        <div key={activeIndex} className="architecture-scene relative">
-          <div className="flex items-start justify-between gap-4 px-5 pt-5 sm:px-7 sm:pt-7">
-            <div>
-              <p className="text-[9px] font-semibold uppercase tracking-[.2em] text-lime-300">{architecture.category}</p>
-              <h2 className="mt-2 text-xl font-semibold tracking-tight text-white sm:text-2xl">{architecture.name}</h2>
-            </div>
-            <span className="rounded-full border border-white/[.08] bg-slate-950/80 px-2.5 py-1 text-[10px] tabular-nums text-slate-400">{String(activeIndex + 1).padStart(2, "0")} / 04</span>
-          </div>
-          <div className="relative mt-2 aspect-[1.55] min-h-[220px] w-full px-1 sm:min-h-[280px] sm:px-3">
-            <ArchitectureDiagram index={activeIndex} />
-          </div>
-          <div className="border-t border-white/[.07] px-5 py-4 sm:px-7">
-            <p className="min-h-10 text-xs leading-5 text-slate-400">{architecture.summary}</p>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex gap-1.5" aria-label="Choose architecture">
-                {architectures.map((item, index) => (
-                  <button key={item.name} type="button" aria-label={`Show ${item.name}`} aria-pressed={index === activeIndex} onClick={() => setActiveIndex(index)} className={`h-1.5 rounded-full transition-all ${index === activeIndex ? "w-7 bg-lime-300" : "w-1.5 bg-slate-600 hover:bg-slate-400"}`} />
-                ))}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={activeIndex}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -5 }}
+            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            className="relative"
+          >
+            <div className="flex items-start justify-between gap-4 px-5 pt-5 sm:px-7 sm:pt-7">
+              <div>
+                <p className="text-[9px] font-semibold uppercase tracking-[.2em] text-lime-300">{architecture.category}</p>
+                <h2 className="mt-2 text-xl font-semibold tracking-tight text-white sm:text-2xl">{architecture.name}</h2>
               </div>
-              <button type="button" onClick={() => { setWalkthroughStep(0); setPreviewOpen(true); }} className="inline-flex items-center gap-2 rounded-full border border-sky-300/25 bg-sky-300/[.07] px-4 py-2.5 text-xs font-semibold text-sky-100 transition hover:border-sky-300/50 hover:bg-sky-300/[.12]">
-                <span aria-hidden="true">▶</span> Watch Animated Preview
-              </button>
+              <span className="rounded-full border border-white/[.08] bg-slate-950/80 px-2.5 py-1 text-[10px] tabular-nums text-slate-400">{String(activeIndex + 1).padStart(2, "0")} / 04</span>
             </div>
-          </div>
-        </div>
+            <div className="relative mt-2 aspect-[1.55] min-h-[220px] w-full px-1 sm:min-h-[280px] sm:px-3">
+              <ArchitectureDiagram index={activeIndex} />
+            </div>
+            <div className="border-t border-white/[.07] px-5 py-4 sm:px-7">
+              <p className="min-h-10 text-xs leading-5 text-slate-400">{architecture.summary}</p>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex gap-1.5" aria-label="Choose architecture">
+                  {architectures.map((item, index) => (
+                    <button key={item.name} type="button" aria-label={`Show ${item.name}`} aria-pressed={index === activeIndex} onClick={() => setActiveIndex(index)} className={`h-1.5 rounded-full transition-all ${index === activeIndex ? "w-7 bg-lime-300" : "w-1.5 bg-slate-600 hover:bg-slate-400"}`} />
+                  ))}
+                </div>
+                <button type="button" onClick={() => { setWalkthroughStep(0); setPreviewOpen(true); }} className="inline-flex items-center gap-2 rounded-full border border-sky-300/25 bg-sky-300/[.07] px-4 py-2.5 text-xs font-semibold text-sky-100 transition hover:border-sky-300/50 hover:bg-sky-300/[.12]">
+                  <span aria-hidden="true">▶</span> Watch Animated Preview
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        </AnimatePresence>
       </section>
 
-      <dialog ref={dialogRef} aria-labelledby="pipeline-preview-title" onClose={() => setPreviewOpen(false)} onClick={(event) => { if (event.target === event.currentTarget) setPreviewOpen(false); }} className="m-auto max-h-[88vh] w-[min(94vw,760px)] overflow-hidden rounded-3xl border border-white/10 bg-slate-900 p-0 text-white shadow-2xl backdrop:bg-slate-950/85">
-        <div className="flex items-start justify-between gap-5 border-b border-white/[.08] px-5 py-4 sm:px-7 sm:py-5">
-          <div><p className="text-[9px] font-semibold uppercase tracking-[.2em] text-sky-300">Platform walkthrough</p><h2 id="pipeline-preview-title" className="mt-1 text-xl font-semibold tracking-tight sm:text-2xl">How a data pipeline moves</h2></div>
-          <button type="button" aria-label="Close preview" onClick={() => setPreviewOpen(false)} className="grid size-9 shrink-0 place-items-center rounded-full border border-white/10 text-slate-300 transition hover:border-white/25 hover:text-white">×</button>
-        </div>
-        <div className="p-5 sm:p-7">
-          <div className="aspect-[1.6] min-h-[220px] rounded-2xl border border-white/[.07] bg-slate-950/60 p-2 sm:min-h-[300px] sm:p-4">
-            <ArchitectureDiagram index={walkthroughStep} />
-          </div>
-          <div className="mt-5 flex items-center gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-sky-300/10 text-sm font-semibold text-sky-200">0{walkthroughStep + 1}</span>
-            <div key={walkthroughStep} className="architecture-step"><h3 className="text-sm font-semibold text-white">{walkthroughSteps[walkthroughStep].title}</h3><p className="mt-1 text-xs leading-5 text-slate-400">{walkthroughSteps[walkthroughStep].description}</p></div>
-          </div>
-          <div className="mt-5 flex gap-1.5">{walkthroughSteps.map((step, index) => <span key={step.title} className={`h-1 flex-1 rounded-full ${index === walkthroughStep ? "bg-sky-300" : "bg-slate-700"}`} />)}</div>
-        </div>
+      <dialog ref={dialogRef} aria-labelledby="pipeline-preview-title" onClose={() => setPreviewOpen(false)} onCancel={(event) => { event.preventDefault(); setPreviewOpen(false); }} onClick={(event) => { if (event.target === event.currentTarget) setPreviewOpen(false); }} className="m-auto max-h-[88vh] w-[min(94vw,760px)] overflow-hidden rounded-3xl border border-white/10 bg-slate-900 p-0 text-white shadow-2xl backdrop:bg-slate-950/85">
+        <AnimatePresence
+          initial={false}
+          onExitComplete={() => {
+            if (!previewOpen && dialogRef.current?.open) dialogRef.current.close();
+          }}
+        >
+          {previewOpen && (
+            <motion.div
+              key="pipeline-preview"
+              initial={{ opacity: 0, y: 18, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.98 }}
+              transition={{ type: "spring", stiffness: 280, damping: 26 }}
+            >
+              <div className="flex items-start justify-between gap-5 border-b border-white/[.08] px-5 py-4 sm:px-7 sm:py-5">
+                <div><p className="text-[9px] font-semibold uppercase tracking-[.2em] text-sky-300">Platform walkthrough</p><h2 id="pipeline-preview-title" className="mt-1 text-xl font-semibold tracking-tight sm:text-2xl">How a data pipeline moves</h2></div>
+                <button type="button" aria-label="Close preview" onClick={() => setPreviewOpen(false)} className="grid size-9 shrink-0 place-items-center rounded-full border border-white/10 text-slate-300 transition hover:border-white/25 hover:text-white">×</button>
+              </div>
+              <div className="p-5 sm:p-7">
+                <div className="aspect-[1.6] min-h-[220px] rounded-2xl border border-white/[.07] bg-slate-950/60 p-2 sm:min-h-[300px] sm:p-4">
+                  <ArchitectureDiagram index={walkthroughStep} />
+                </div>
+                <div className="mt-5 flex items-center gap-3">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-sky-300/10 text-sm font-semibold text-sky-200">0{walkthroughStep + 1}</span>
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div key={walkthroughStep} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.2 }}>
+                      <h3 className="text-sm font-semibold text-white">{walkthroughSteps[walkthroughStep].title}</h3>
+                      <p className="mt-1 text-xs leading-5 text-slate-400">{walkthroughSteps[walkthroughStep].description}</p>
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+                <div className="mt-5 flex gap-1.5">{walkthroughSteps.map((step, index) => <span key={step.title} className={`h-1 flex-1 rounded-full ${index === walkthroughStep ? "bg-sky-300" : "bg-slate-700"}`} />)}</div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </dialog>
     </>
   );
